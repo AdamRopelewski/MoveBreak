@@ -98,4 +98,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0uninstall.ps1"
 
 Write-Host ""
 Write-Host "Installed. Starting MoveBreak..." -ForegroundColor Green
-Start-Process (Join-Path $installDir "MoveBreak.exe")
+$startedAt = Get-Date
+$appProcess = Start-Process (Join-Path $installDir "MoveBreak.exe") -WorkingDirectory $installDir -PassThru
+Start-Sleep -Seconds 3
+$appProcess.Refresh()
+if ($appProcess.HasExited) {
+    $logDir = Join-Path $env:LOCALAPPDATA "MoveBreak\logs"
+    $recentLog = Get-ChildItem -LiteralPath $logDir -Filter "movebreak-*.log" -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.LastWriteTime -ge $startedAt.AddSeconds(-1) } |
+        Sort-Object LastWriteTime -Descending |
+        Select-Object -First 1
+    if ($recentLog) {
+        Write-Host "Recent error log: $($recentLog.FullName)" -ForegroundColor Yellow
+        Get-Content -LiteralPath $recentLog.FullName -Tail 40
+    }
+    throw "MoveBreak exited after launch (exit code $($appProcess.ExitCode)). Logs: $logDir"
+}

@@ -125,7 +125,7 @@ internal sealed class MainForm : Form
         _scheduler = scheduler;
 
         Text = "MoveBreak";
-        Icon = new Icon(Path.Combine(AppContext.BaseDirectory, "Assets", "movebreak.ico"));
+        Icon = LoadAppIcon();
         BackColor = Theme.Bg;
         ForeColor = Theme.Text;
         StartPosition = FormStartPosition.CenterScreen;
@@ -861,9 +861,6 @@ internal sealed class MainForm : Form
 
     private void BuildTray()
     {
-        var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "movebreak.ico");
-        var icon = File.Exists(iconPath) ? new Icon(iconPath) : SystemIcons.Application;
-
         var menu = new ContextMenuStrip
         {
             BackColor = Theme.Panel,
@@ -889,12 +886,24 @@ internal sealed class MainForm : Form
 
         _tray = new NotifyIcon
         {
-            Icon = icon,
+            Icon = Icon,
             Text = "MoveBreak",
             Visible = true,
             ContextMenuStrip = menu
         };
         _tray.DoubleClick += (_, _) => RestoreWindow();
+    }
+
+    private static Icon LoadAppIcon()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Assets", "movebreak.ico");
+        if (File.Exists(path))
+        {
+            try { return new Icon(path); }
+            catch (Exception ex) { ErrorLog.Write(ex); }
+        }
+
+        return Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? SystemIcons.Application;
     }
 
     private void StartNewCycle()

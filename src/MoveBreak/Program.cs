@@ -10,6 +10,19 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        try { Run(); }
+        catch (Exception ex)
+        {
+            ErrorLog.Write(ex);
+            var log = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "MoveBreak", "logs", $"movebreak-{DateTime.Now:yyyy-MM}.log");
+            MessageBox.Show($"MoveBreak nie uruchomił się.\n\n{ex.Message}\n\nLog: {log}",
+                "MoveBreak", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private static void Run()
+    {
         using var mutex = new Mutex(true, MutexName, out var createdNew);
         if (!createdNew)
         {
