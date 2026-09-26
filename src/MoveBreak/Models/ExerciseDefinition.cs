@@ -40,6 +40,7 @@ internal sealed record HistoryMetrics(int Planned, int Completed, int Skipped, i
 }
 
 internal sealed record SessionSummary(
+    long Id,
     DateTime DueAt,
     DateTime? StartedAt,
     DateTime? CompletedAt,
@@ -47,3 +48,12 @@ internal sealed record SessionSummary(
     string Focus,
     int SnoozeCount,
     int DurationSec);
+
+internal sealed record SessionExerciseSummary(
+    string ExerciseKey,
+    int Ordinal,
+    int SecondsPlanned,
+    bool Completed,
+    bool Skipped,
+    DateTime? StartedAt,
+    DateTime? CompletedAt);

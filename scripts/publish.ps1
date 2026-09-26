@@ -14,7 +14,7 @@ function Invoke-DotNet([string[]]$Arguments) {
 }
 
 foreach ($item in (Get-Content -LiteralPath $catalog -Raw | ConvertFrom-Json)) {
-    if ($item.enabled -eq $false) { continue }
+    if ([string]::IsNullOrEmpty($item.mediaFile)) { continue }
     if ($item.mediaFile -notmatch '^[a-z0-9_]+\.gif$') { throw "Invalid mediaFile for $($item.key)." }
     $file = Join-Path $assets $item.mediaFile
     if (!(Test-Path -LiteralPath $file) -or (Get-Item -LiteralPath $file).Length -eq 0) { throw "Missing GIF: $file" }

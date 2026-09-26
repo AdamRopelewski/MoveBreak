@@ -1,10 +1,10 @@
 # Źródła ilustracji ćwiczeń
 
-Aktywne ćwiczenia używają GIF-ów utworzonych z klatek SVG projektu [Workout Guide](https://github.com/bryllim/workout-guide) w rewizji `aac599224bb9780305239607ef98540b7e0ce389`. Każdy GIF łączy klatki 1 → 2 → 3 → 2. Konwersja SVG do GIF jest zmianą formatu; źródła i licencja pozostają podane niżej.
+16 ćwiczeń używa GIF-ów utworzonych z klatek SVG projektu [Workout Guide](https://github.com/bryllim/workout-guide) w rewizji `aac599224bb9780305239607ef98540b7e0ce389`. Każdy GIF łączy klatki 1 → 2 → 3 → 2. Konwersja SVG do GIF jest zmianą formatu; źródła i licencja pozostają podane niżej. Pozostałe 16 ćwiczeń też jest dostępnych w treningu. Do czasu dodania ilustracji aplikacja pokazuje „Brak wizualizacji” i opis ruchu.
 
 Grafiki: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Autor ilustracji: Bryl Lim. Klatka `push-up` zawiera adaptację [Everkinetic](https://github.com/everkinetic/data/blob/main/dist/svg/0077-tension.svg), co potwierdza [manifest Workout Guide](https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/manifest.json). Pochodzenie pozostałych klatek sprawdzono w tym samym manifeście.
 
-## Aktywne ćwiczenia
+## Ćwiczenia z GIF-em
 
 | Ćwiczenie | GIF | Autor | Źródło grafiki | Licencja | Źródło techniki |
 |---|---|---|---|---|---|
@@ -25,9 +25,9 @@ Grafiki: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Autor 
 | Krążenie ramion | `arm_circles.gif` | Bryl Lim | [SVG 1](https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/arm-circles/frame-1.svg) [SVG 2](https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/arm-circles/frame-2.svg) [SVG 3](https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/arm-circles/frame-3.svg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Opis](https://www.acefitness.org/resources/everyone/exercise-library/) |
 | Rozciąganie barku | `shoulder_stretch.gif` | Bryl Lim | [SVG 1](https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cross-body-shoulder-stretch/frame-1.svg) [SVG 2](https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cross-body-shoulder-stretch/frame-2.svg) [SVG 3](https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cross-body-shoulder-stretch/frame-3.svg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Opis](https://www.acefitness.org/resources/everyone/exercise-library/) |
 
-## Wpisy wyłączone
+## Ćwiczenia bez wizualizacji
 
-Wpisy zostały w JSON-ie, aby zachować ich opisy i klucze. Nie mają przypisanego medium. Włączenie wymaga grafiki pokazującej wskazany ruch. Trzy ćwiczenia przy ścianie mają `requiresWall: true`; po dodaniu GIF-ów podlegają ustawieniu „Ćwiczenia przy ścianie”.
+Wpisy są włączone w JSON-ie. Nie mają przypisanego medium. Trzy ćwiczenia przy ścianie mają `requiresWall: true` i podlegają ustawieniu „Ćwiczenia przy ścianie”.
 
 | Klucz | Brakująca demonstracja |
 |---|---|
@@ -50,6 +50,6 @@ Wpisy zostały w JSON-ie, aby zachować ich opisy i klucze. Nie mają przypisane
 
 ## Odtworzenie GIF-ów
 
-Uruchom `scripts/fetch-exercise-media.ps1` z ImageMagick 7 (`magick.exe`) w `PATH`. Skrypt pobiera trzy SVG na aktywny wpis z adresów przypiętych do rewizji, sprawdza pliki, tworzy czteroklatkowy GIF i porównuje SHA-256 z `mediaSha256`. Aplikacja używa plików lokalnych. `scripts/publish.ps1` sprawdza komplet i hashe przed publikacją.
+Uruchom `scripts/fetch-exercise-media.ps1` z ImageMagick 7 (`magick.exe`) w `PATH`. Skrypt pobiera trzy SVG na wpis z `mediaFile` z adresów przypiętych do rewizji, sprawdza pliki, tworzy czteroklatkowy GIF i porównuje SHA-256 z `mediaSha256`. Aplikacja używa plików lokalnych. `scripts/publish.ps1` sprawdza komplet i hashe przypisanych GIF-ów przed publikacją.
 
 Zmiana grafiki wymaga aktualizacji `mediaSourceUrl`, `mediaAuthor`, `mediaLicense`, `mediaSha256` oraz tej tabeli. Edycja samego SVG lub GIF-a jest adaptacją objętą CC BY-SA 4.0.

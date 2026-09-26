@@ -36,14 +36,13 @@ internal static class ExerciseCatalog
                         throw new InvalidDataException($"Invalid difficulty '{difficultyText}'.");
                     var enabled = OptionalBool(item, "enabled", true);
                     var mediaFile = OptionalString(item, "mediaFile");
-                    if (enabled || mediaFile is not null)
+                    if (mediaFile is not null)
                     {
-                        if (mediaFile is null || !mediaFile.EndsWith(".gif", StringComparison.OrdinalIgnoreCase) ||
+                        if (!mediaFile.EndsWith(".gif", StringComparison.OrdinalIgnoreCase) ||
                             Path.GetFileName(mediaFile) != mediaFile || mediaFile.Contains('\\') || mediaFile.Contains('/'))
                             throw new InvalidDataException($"Invalid mediaFile '{mediaFile}'.");
                     }
                     var mediaSource = OptionalUrl(item, "mediaSourceUrl");
-                    if (enabled && mediaSource is null) throw new InvalidDataException("mediaSourceUrl is required.");
                     var sha = OptionalString(item, "mediaSha256");
                     if (sha is not null && (sha.Length != 64 || !sha.All(Uri.IsHexDigit)))
                         throw new InvalidDataException("mediaSha256 must contain 64 hexadecimal digits.");
@@ -60,13 +59,19 @@ internal static class ExerciseCatalog
                     var isPosture = RequiredBool(item, "isPosture");
                     if (!keys.Add(key)) throw new InvalidDataException($"Duplicate key '{key}'.");
                     if (!enabled) continue;
-                    if (mediaAuthor is null || mediaLicense is null)
-                        throw new InvalidDataException("mediaAuthor and mediaLicense are required for enabled entries.");
-
-                    var mediaPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Exercises", mediaFile!);
-                    if (!File.Exists(mediaPath)) throw new FileNotFoundException("Exercise GIF is missing.", mediaPath);
+                    if (mediaFile is not null)
+                    {
+                        if (mediaSource is null || mediaAuthor is null || mediaLicense is null)
+                            throw new InvalidDataException("Media source, author and license are required when mediaFile is set.");
+                        var mediaPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Exercises", mediaFile);
+                        if (!File.Exists(mediaPath))
+                        {
+                            ErrorLog.Write(new FileNotFoundException("Exercise GIF is missing; using no visualization.", mediaPath));
+                            mediaFile = null;
+                        }
+                    }
                     result.Add(new ExerciseDefinition(key, name, focus, difficulty, suggested, instruction,
-                        mediaFile!, mediaSource!, mediaAuthor, mediaLicense, techniqueSource,
+                        mediaFile ?? "", mediaSource ?? "", mediaAuthor ?? "", mediaLicense ?? "", techniqueSource,
                         requiresFloor, isCirculation, isPosture, sha, requiresWall));
                 }
                 catch (Exception ex)
@@ -77,7 +82,7 @@ internal static class ExerciseCatalog
                 }
             }
 
-            if (result.Count == 0) throw new InvalidDataException("No valid enabled exercises found.");
+            if (result.Count == 0) throw new InvalidDataException("No valid exercises found.");
             return result;
         }
         catch (Exception ex) when (ex is IOException or JsonException or InvalidDataException or UnauthorizedAccessException)

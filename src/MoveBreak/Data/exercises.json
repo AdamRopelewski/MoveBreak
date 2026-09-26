@@ -10,7 +10,7 @@
     "requiresFloor": false,
     "isCirculation": true,
     "isPosture": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "key": "side_steps",
@@ -59,7 +59,7 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "key": "wall_pushup",
@@ -73,7 +73,7 @@
     "requiresWall": true,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "key": "shoulder_blade_squeeze",
@@ -86,7 +86,7 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": true,
-    "enabled": false
+    "enabled": true
   },
   {
     "key": "wall_slides",
@@ -100,7 +100,7 @@
     "requiresWall": true,
     "isCirculation": false,
     "isPosture": true,
-    "enabled": false
+    "enabled": true
   },
   {
     "key": "hip_hinge",
@@ -113,7 +113,7 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "key": "bodyweight_squat",
@@ -144,7 +144,7 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "key": "desk_pushup",
@@ -175,7 +175,7 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "key": "standing_knee_drive",
@@ -188,7 +188,7 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "key": "wall_sit",
@@ -202,7 +202,7 @@
     "requiresWall": true,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "key": "good_morning",
@@ -215,7 +215,7 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "key": "squat_calf_raise",
@@ -228,7 +228,7 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "key": "split_squat",
@@ -241,7 +241,7 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "key": "pushup",
@@ -344,7 +344,7 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "key": "squat_knee_drive",
@@ -357,7 +357,7 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "key": "step_back",
@@ -370,7 +370,7 @@
     "requiresFloor": false,
     "isCirculation": true,
     "isPosture": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "key": "forward_lunge",
