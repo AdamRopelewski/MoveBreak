@@ -23,6 +23,7 @@ internal sealed class AppSettings
     public bool StartWithWindows { get; set; } = false;
     public bool AllowFloorExercises { get; set; } = false;
     public bool AllowWallExercises { get; set; } = false;
+    public DayOfWeek WeekStart { get; set; } = DayOfWeek.Monday;
 
     public static AppSettings Load(Database db)
     {
@@ -39,6 +40,7 @@ internal sealed class AppSettings
         s.StartWithWindows = db.GetBoolSetting("start_with_windows", s.StartWithWindows);
         s.AllowFloorExercises = db.GetBoolSetting("allow_floor", s.AllowFloorExercises);
         s.AllowWallExercises = db.GetBoolSetting("allow_wall", s.AllowWallExercises);
+        s.WeekStart = (DayOfWeek)Math.Clamp(db.GetIntSetting("week_start", (int)s.WeekStart), 0, 6);
         return s;
     }
 
@@ -56,5 +58,6 @@ internal sealed class AppSettings
         db.SetSetting("start_with_windows", StartWithWindows ? "1" : "0");
         db.SetSetting("allow_floor", AllowFloorExercises ? "1" : "0");
         db.SetSetting("allow_wall", AllowWallExercises ? "1" : "0");
+        db.SetSetting("week_start", ((int)WeekStart).ToString());
     }
 }

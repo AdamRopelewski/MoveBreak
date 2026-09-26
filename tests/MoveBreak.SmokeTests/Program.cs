@@ -5,6 +5,7 @@ using MoveBreak.Models;
 using MoveBreak.Services;
 
 var errors = new List<string>();
+HistorySmoke.Run(errors);
 var catalogPath = Path.Combine(AppContext.BaseDirectory, "Data", "exercises.json");
 IReadOnlyList<ExerciseDefinition> all;
 try { all = ExerciseCatalog.Load(catalogPath, errors); }
@@ -20,9 +21,21 @@ if (!all.Any(x => x.Difficulty == Difficulty.Easy && !x.RequiresFloor && !x.Requ
     errors.Add("At least one easy standing exercise is required for default scheduling.");
 if (!all.Any(x => !x.IsCirculation))
     errors.Add("At least one main focus exercise is required.");
+var monday = Database.HistoryStartDate(new DateTime(2026, 9, 27), 7, DayOfWeek.Monday);
+var sunday = Database.HistoryStartDate(new DateTime(2026, 9, 28), 7, DayOfWeek.Sunday);
+if (new AppSettings().WeekStart != DayOfWeek.Monday ||
+    monday != new DateTime(2026, 9, 21) || sunday != new DateTime(2026, 9, 27))
+    errors.Add("History week start is incorrect across a week boundary.");
 using (var document = JsonDocument.Parse(File.ReadAllText(catalogPath)))
 {
-    foreach (var entry in document.RootElement.EnumerateArray())
+    var entries = document.RootElement.EnumerateArray().ToArray();
+    if (all.Count != entries.Length)
+        errors.Add($"Expected every JSON exercise to load: {all.Count}/{entries.Length}.");
+    if (entries.Any(entry => !entry.GetProperty("enabled").GetBoolean()))
+        errors.Add("All exercises must be enabled.");
+    if (all.Count(exercise => exercise.MediaFile.Length > 0) != entries.Count(entry => entry.TryGetProperty("mediaFile", out _)))
+        errors.Add("A referenced exercise GIF is missing.");
+    foreach (var entry in entries)
     {
         var key = entry.GetProperty("key").GetString()!;
         var name = entry.GetProperty("name").GetString()!;
@@ -36,9 +49,12 @@ using (var document = JsonDocument.Parse(File.ReadAllText(catalogPath)))
 
 foreach (var exercise in all)
 {
-    if (!Uri.TryCreate(exercise.MediaSourceUrl, UriKind.Absolute, out var mediaUrl) || mediaUrl.Scheme != "https" ||
-        !Uri.TryCreate(exercise.TechniqueSourceUrl, UriKind.Absolute, out var techniqueUrl) || techniqueUrl.Scheme != "https")
+    if (!Uri.TryCreate(exercise.TechniqueSourceUrl, UriKind.Absolute, out var techniqueUrl) || techniqueUrl.Scheme != "https")
         errors.Add($"Invalid source URL: {exercise.Key}");
+    if (exercise.MediaFile.Length == 0) continue;
+    if (!Uri.TryCreate(exercise.MediaSourceUrl, UriKind.Absolute, out var mediaUrl) || mediaUrl.Scheme != "https" ||
+        exercise.MediaAuthor.Length == 0 || exercise.MediaLicense.Length == 0)
+        errors.Add($"Invalid media attribution: {exercise.Key}");
 
     var path = Path.Combine(AppContext.BaseDirectory, "Assets", "Exercises", exercise.MediaFile);
     try
@@ -63,7 +79,7 @@ foreach (var exercise in all)
 
 if (errors.Count == 0)
 {
-    Console.WriteLine($"PASS: {all.Count} enabled exercises, JSON, sources and animated GIFs.");
+    Console.WriteLine($"PASS: {all.Count} exercises, {all.Count(x => x.MediaFile.Length > 0)} animated GIFs, JSON and sources.");
     return 0;
 }
 

@@ -11,11 +11,15 @@ internal sealed class Database
     private readonly string _dbPath;
     private readonly string _connectionString;
 
-    public Database()
+    public Database() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MoveBreak", "movebreak.db"))
     {
-        _dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MoveBreak");
+    }
+
+    internal Database(string databasePath)
+    {
+        _dbPath = Path.GetFullPath(databasePath);
+        _dataDir = Path.GetDirectoryName(_dbPath)!;
         Directory.CreateDirectory(_dataDir);
-        _dbPath = Path.Combine(_dataDir, "movebreak.db");
         _connectionString = $"Data Source={_dbPath};Cache=Shared";
     }
 
@@ -313,9 +317,9 @@ internal sealed class Database
         return result;
     }
 
-    public HistoryMetrics GetMetrics(int days)
+    public HistoryMetrics GetMetrics(int days, DayOfWeek weekStart = DayOfWeek.Monday)
     {
-        var start = DateTime.Today.AddDays(-(Math.Max(1, days) - 1)).ToString("yyyy-MM-dd");
+        var start = HistoryStartDate(DateTime.Today, days, weekStart).ToString("yyyy-MM-dd");
         using var cn = Open();
         using var cmd = cn.CreateCommand();
         cmd.CommandText = """
@@ -345,9 +349,9 @@ internal sealed class Database
             r.IsDBNull(5) ? 0 : r.GetDouble(5));
     }
 
-    public IReadOnlyList<DayStat> GetDailyStats(int days)
+    public IReadOnlyList<DayStat> GetDailyStats(int days, DayOfWeek weekStart = DayOfWeek.Monday)
     {
-        var startDate = DateTime.Today.AddDays(-(Math.Max(1, days) - 1));
+        var startDate = HistoryStartDate(DateTime.Today, days, weekStart);
         var start = startDate.ToString("yyyy-MM-dd");
 
         using var cn = Open();
@@ -381,12 +385,19 @@ internal sealed class Database
         return result;
     }
 
+    internal static DateTime HistoryStartDate(DateTime today, int days, DayOfWeek weekStart)
+    {
+        if (days == 7)
+            return today.Date.AddDays(-((7 + (int)today.DayOfWeek - (int)weekStart) % 7));
+        return today.Date.AddDays(-(Math.Max(1, days) - 1));
+    }
+
     public IReadOnlyList<SessionSummary> GetRecentSessions(int limit = 12)
     {
         using var cn = Open();
         using var cmd = cn.CreateCommand();
         cmd.CommandText = """
-        SELECT due_at, started_at, completed_at, status, focus, snooze_count, duration_sec
+        SELECT id, due_at, started_at, completed_at, status, focus, snooze_count, duration_sec
         FROM workout_sessions
         WHERE profile_id=1
         ORDER BY id DESC
@@ -394,15 +405,47 @@ internal sealed class Database
         """;
         cmd.Parameters.AddWithValue("$limit", limit);
         using var r = cmd.ExecuteReader();
-        var list = new List<SessionSummary>();
+        return ReadSessions(r);
+    }
+
+    public IReadOnlyList<SessionSummary> GetSessionsInDateRange(DateTime from, DateTime through)
+    {
+        if (from.Date > through.Date) throw new ArgumentException("Start date must precede end date.", nameof(from));
+        using var cn = Open();
+        using var cmd = cn.CreateCommand();
+        cmd.CommandText = """
+        SELECT id, due_at, started_at, completed_at, status, focus, snooze_count, duration_sec
+        FROM workout_sessions
+        WHERE profile_id=1 AND substr(due_at,1,10) BETWEEN $from AND $through
+        ORDER BY due_at DESC, id DESC;
+        """;
+        cmd.Parameters.AddWithValue("$from", from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        cmd.Parameters.AddWithValue("$through", through.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        using var r = cmd.ExecuteReader();
+        return ReadSessions(r);
+    }
+
+    public IReadOnlyList<SessionExerciseSummary> GetSessionExercises(long sessionId)
+    {
+        using var cn = Open();
+        using var cmd = cn.CreateCommand();
+        cmd.CommandText = """
+        SELECT e.exercise_key, e.ordinal, e.seconds_planned, e.completed, e.skipped,
+               e.started_at, e.completed_at
+        FROM workout_exercises e
+        JOIN workout_sessions s ON s.id=e.session_id
+        WHERE s.profile_id=1 AND e.session_id=$session
+        ORDER BY e.ordinal, e.id;
+        """;
+        cmd.Parameters.AddWithValue("$session", sessionId);
+        using var r = cmd.ExecuteReader();
+        var list = new List<SessionExerciseSummary>();
         while (r.Read())
-        {
-            var due = Parse(r.GetString(0));
-            DateTime? started = r.IsDBNull(1) ? null : Parse(r.GetString(1)).LocalDateTime;
-            DateTime? completed = r.IsDBNull(2) ? null : Parse(r.GetString(2)).LocalDateTime;
-            list.Add(new SessionSummary(due.LocalDateTime, started, completed, r.GetString(3),
-                r.GetString(4), Convert.ToInt32(r.GetInt64(5)), Convert.ToInt32(r.GetInt64(6))));
-        }
+            list.Add(new SessionExerciseSummary(
+                r.GetString(0), r.GetInt32(1), r.GetInt32(2),
+                r.GetInt64(3) != 0, r.GetInt64(4) != 0,
+                r.IsDBNull(5) ? null : Parse(r.GetString(5)).LocalDateTime,
+                r.IsDBNull(6) ? null : Parse(r.GetString(6)).LocalDateTime));
         return list;
     }
 
@@ -451,4 +494,16 @@ internal sealed class Database
     private static string Now() => DateTimeOffset.Now.ToString("O");
     private static string Iso(DateTimeOffset value) => value.ToString("O");
     private static DateTimeOffset Parse(string value) => DateTimeOffset.Parse(value, CultureInfo.InvariantCulture);
+
+    private static IReadOnlyList<SessionSummary> ReadSessions(SqliteDataReader r)
+    {
+        var list = new List<SessionSummary>();
+        while (r.Read())
+            list.Add(new SessionSummary(
+                r.GetInt64(0), Parse(r.GetString(1)).LocalDateTime,
+                r.IsDBNull(2) ? null : Parse(r.GetString(2)).LocalDateTime,
+                r.IsDBNull(3) ? null : Parse(r.GetString(3)).LocalDateTime,
+                r.GetString(4), r.GetString(5), r.GetInt32(6), r.GetInt32(7)));
+        return list;
+    }
 }
