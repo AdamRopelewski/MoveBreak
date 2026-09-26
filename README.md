@@ -8,9 +8,9 @@ WinFormsowy przypominacz o ruchu dla osób spędzających dużo czasu przy kompu
 - dark mode only, paleta zgodna z Słówkuj
 - domyślny cykl 30 min
 - `+10 min` snooze, domyślnie maks. 2 razy na cykl
-- 60 s przygotowania przed automatycznym rozpoczęciem sesji
-- ręczne `Trening teraz`
-- około 4-minutowa sesja, domyślnie 4 ćwiczenia po około minutę
+- 60 s przygotowania przed pierwszym i każdym następnym ćwiczeniem; `Zacznij teraz` pomija odliczanie
+- ręczne `Trening teraz` uruchamia przygotowanie
+- domyślnie 4 ćwiczenia po około minutę ruchu; czas przygotowania wydłuża całą sesję
 - scheduler nie powtarza tej samej głównej partii w dwóch kolejnych ukończonych sesjach
 - 16 aktywnych ćwiczeń w 3 poziomach trudności; 16 wpisów czeka na zgodne ilustracje
 - opcjonalne ćwiczenia na podłodze

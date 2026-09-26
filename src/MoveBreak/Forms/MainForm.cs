@@ -29,7 +29,9 @@ internal sealed class MainForm : Form
     private long? _sessionId;
     private WorkoutPlan? _plan;
     private int _stepIndex;
-    private DateTimeOffset _workoutStartedAt;
+    private bool _readyForNextExercise;
+    private DateTimeOffset _exerciseStartedAt;
+    private double _movementSeconds;
 
     private Panel _nowPage = null!;
     private Label _nowTitle = null!;
@@ -200,8 +202,7 @@ internal sealed class MainForm : Form
         var mainCard = new CardPanel
         {
             Location = new Point(0, 60),
-            Size = new Size(610, 420),
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+            Size = new Size(610, 420)
         };
         _nowPage.Controls.Add(mainCard);
 
@@ -251,14 +252,21 @@ internal sealed class MainForm : Form
         mainCard.Controls.Add(_snoozeInfo);
 
         var hint = Theme.Label("Cel: przerwać siedzenie, a nie zrobić HIIT co pół godziny.", 9.5f, Theme.Muted);
+        hint.AutoSize = false;
+        hint.Height = 48;
         hint.Location = new Point(31, 355);
         mainCard.Controls.Add(hint);
+        mainCard.Resize += (_, _) =>
+        {
+            _nowSubtitle.Width = Math.Max(0, mainCard.ClientSize.Width - 60);
+            _timerProgress.Width = Math.Max(0, mainCard.ClientSize.Width - 60);
+            hint.Width = Math.Max(0, mainCard.ClientSize.Width - 62);
+        };
 
         var statCard = new CardPanel
         {
             Location = new Point(630, 60),
-            Size = new Size(270, 200),
-            Anchor = AnchorStyles.Top | AnchorStyles.Right
+            Size = new Size(270, 200)
         };
         _nowPage.Controls.Add(statCard);
 
@@ -279,8 +287,7 @@ internal sealed class MainForm : Form
         var ruleCard = new CardPanel
         {
             Location = new Point(630, 278),
-            Size = new Size(270, 202),
-            Anchor = AnchorStyles.Top | AnchorStyles.Right
+            Size = new Size(270, 202)
         };
         _nowPage.Controls.Add(ruleCard);
 
@@ -303,6 +310,16 @@ internal sealed class MainForm : Form
         _nowPage.Controls.Add(_confetti);
         _confetti.BringToFront();
         _confetti.Visible = false;
+
+        _nowPage.Resize += (_, _) =>
+        {
+            var width = _nowPage.ClientSize.Width;
+            var right = width - 270;
+            mainCard.Width = right - 20;
+            statCard.Left = right;
+            ruleCard.Left = right;
+            _confetti.Width = width;
+        };
     }
 
     private void BuildWorkoutPage()
@@ -321,8 +338,7 @@ internal sealed class MainForm : Form
         var mediaCard = new CardPanel
         {
             Location = new Point(0, 78),
-            Size = new Size(520, 470),
-            Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left
+            Size = new Size(520, 470)
         };
         _workoutPage.Controls.Add(mediaCard);
 
@@ -331,15 +347,15 @@ internal sealed class MainForm : Form
             Location = new Point(22, 22),
             Size = new Size(474, 400),
             SizeMode = PictureBoxSizeMode.Zoom,
-            BackColor = Theme.Panel
+            BackColor = Theme.Panel,
+            Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
         };
         mediaCard.Controls.Add(_exerciseImage);
 
         var detailCard = new CardPanel
         {
             Location = new Point(540, 78),
-            Size = new Size(360, 470),
-            Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
+            Size = new Size(360, 470)
         };
         _workoutPage.Controls.Add(detailCard);
 
@@ -347,6 +363,7 @@ internal sealed class MainForm : Form
         _exerciseName.AutoSize = false;
         _exerciseName.Size = new Size(310, 66);
         _exerciseName.Location = new Point(22, 22);
+        _exerciseName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         detailCard.Controls.Add(_exerciseName);
 
         _exerciseMeta = Theme.Label("Łatwy • Ruch", 9, Theme.Accent, FontStyle.Bold);
@@ -361,6 +378,7 @@ internal sealed class MainForm : Form
         _exerciseInstruction.AutoSize = false;
         _exerciseInstruction.Size = new Size(305, 100);
         _exerciseInstruction.Location = new Point(22, 166);
+        _exerciseInstruction.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         detailCard.Controls.Add(_exerciseInstruction);
 
         _exerciseTimer = Theme.Label("01:00", 35, Theme.Text, FontStyle.Bold);
@@ -370,7 +388,8 @@ internal sealed class MainForm : Form
         _exerciseProgress = new AccentProgressBar
         {
             Location = new Point(24, 326),
-            Width = 290
+            Width = 290,
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
         };
         detailCard.Controls.Add(_exerciseProgress);
 
@@ -402,6 +421,19 @@ internal sealed class MainForm : Form
             OpenUrl(_plan.Steps[_stepIndex].Exercise.TechniqueSourceUrl);
         };
         detailCard.Controls.Add(_sourceLink);
+
+        _workoutPage.Resize += (_, _) =>
+        {
+            var width = _workoutPage.ClientSize.Width;
+            var height = Math.Max(470, _workoutPage.ClientSize.Height - 78);
+            var mediaWidth = (width - 20) / 2;
+            mediaCard.SetBounds(0, 78, mediaWidth, height);
+            detailCard.SetBounds(mediaWidth + 20, 78, width - mediaWidth - 20, height);
+            _exerciseImage.SetBounds(22, 22, mediaCard.ClientSize.Width - 44, mediaCard.ClientSize.Height - 44);
+            _exerciseName.Width = detailCard.ClientSize.Width - 44;
+            _exerciseInstruction.Width = detailCard.ClientSize.Width - 44;
+            _exerciseProgress.Width = detailCard.ClientSize.Width - 48;
+        };
     }
 
     private void BuildHistoryPage()
@@ -416,14 +448,12 @@ internal sealed class MainForm : Form
         _history7 = Theme.Button("7 dni", true);
         _history7.Size = new Size(90, 36);
         _history7.Location = new Point(690, 2);
-        _history7.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _history7.Click += (_, _) => { _historyDays = 7; RefreshHistory(); };
         _historyPage.Controls.Add(_history7);
 
         _history30 = Theme.Button("30 dni");
         _history30.Size = new Size(90, 36);
         _history30.Location = new Point(790, 2);
-        _history30.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _history30.Click += (_, _) => { _historyDays = 30; RefreshHistory(); };
         _historyPage.Controls.Add(_history30);
 
@@ -432,7 +462,6 @@ internal sealed class MainForm : Form
             Location = new Point(0, 60),
             Height = 118,
             Width = 900,
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
             ColumnCount = 4,
             RowCount = 1,
             BackColor = Theme.Bg
@@ -448,8 +477,7 @@ internal sealed class MainForm : Form
         var chartCard = new CardPanel
         {
             Location = new Point(0, 195),
-            Size = new Size(900, 220),
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+            Size = new Size(900, 220)
         };
         _historyPage.Controls.Add(chartCard);
 
@@ -460,8 +488,7 @@ internal sealed class MainForm : Form
         _historyChart = new HistoryChartControl
         {
             Location = new Point(14, 42),
-            Size = new Size(850, 160),
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+            Size = new Size(850, 160)
         };
         chartCard.Controls.Add(_historyChart);
 
@@ -473,13 +500,24 @@ internal sealed class MainForm : Form
         {
             Location = new Point(0, 470),
             Size = new Size(900, 150),
-            Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
             FlowDirection = FlowDirection.TopDown,
             WrapContents = false,
             AutoScroll = true,
             BackColor = Theme.Bg
         };
         _historyPage.Controls.Add(_historyRows);
+
+        _historyPage.Resize += (_, _) =>
+        {
+            var width = _historyPage.ClientSize.Width;
+            _history7.Left = width - 190;
+            _history30.Left = width - 90;
+            metrics.Width = width;
+            chartCard.Width = width;
+            _historyChart.Width = chartCard.ClientSize.Width - 28;
+            _historyRows.SetBounds(0, 470, width, Math.Max(100, _historyPage.ClientSize.Height - 470));
+            foreach (Control row in _historyRows.Controls) row.Width = Math.Max(0, _historyRows.ClientSize.Width - 28);
+        };
     }
 
     private static Label AddMetric(TableLayoutPanel parent, int column, string caption, string value)
@@ -499,20 +537,31 @@ internal sealed class MainForm : Form
 
     private void BuildSettingsPage()
     {
-        _settingsPage = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Visible = false, AutoScroll = true };
+        _settingsPage = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Visible = false };
         _content.Controls.Add(_settingsPage);
 
         var header = Theme.Label("Ustawienia", 22, Theme.Text, FontStyle.Bold);
         header.Location = new Point(0, 0);
         _settingsPage.Controls.Add(header);
 
-        var card = new CardPanel
+        var scroll = new Panel
         {
             Location = new Point(0, 60),
-            Size = new Size(720, 760),
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+            Size = new Size(_settingsPage.ClientSize.Width, Math.Max(0, _settingsPage.ClientSize.Height - 60)),
+            Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+            AutoScroll = true,
+            BackColor = Theme.Bg
         };
-        _settingsPage.Controls.Add(card);
+        _settingsPage.Controls.Add(scroll);
+        scroll.BringToFront();
+        header.BringToFront();
+
+        var card = new CardPanel
+        {
+            Location = new Point(0, 0),
+            Size = new Size(720, 760)
+        };
+        scroll.Controls.Add(card);
 
         var y = 18;
         _workMinutes = AddNumber(card, "Interwał pracy", "Minuty do kolejnej przerwy.", AppSettings.MinWorkMinutes, AppSettings.MaxWorkMinutes, _settings.WorkMinutes, ref y);
@@ -575,6 +624,8 @@ internal sealed class MainForm : Form
         _settingsSaved = Theme.Label("Zmiany timera obowiązują od następnego cyklu.", 9, Theme.Dim);
         _settingsSaved.Location = new Point(380, y + 17);
         card.Controls.Add(_settingsSaved);
+        card.Height = y + 65;
+        scroll.Resize += (_, _) => card.Width = Math.Max(720, scroll.ClientSize.Width - SystemInformation.VerticalScrollBarWidth);
     }
 
     private NumericUpDown AddNumber(Control parent, string title, string description, int min, int max, int value, ref int y)
@@ -675,6 +726,8 @@ internal sealed class MainForm : Form
         _sessionId = null;
         _plan = null;
         _stepIndex = 0;
+        _readyForNextExercise = false;
+        _movementSeconds = 0;
 
         ShowPage(_nowPage);
         UpdateNowStats();
@@ -688,7 +741,7 @@ internal sealed class MainForm : Form
         if (_phase == AppPhase.Work && now >= _dueAt)
             EnterReady(fromDue: true);
         else if (_phase == AppPhase.GetReady && now >= _phaseEndsAt)
-            BeginWorkout(manual: false);
+            BeginWorkout();
         else if (_phase == AppPhase.Workout && now >= _phaseEndsAt)
             AdvanceExercise(skipped: false);
         else if (_phase == AppPhase.Complete && now >= _phaseEndsAt)
@@ -700,9 +753,9 @@ internal sealed class MainForm : Form
     private void PrimaryAction()
     {
         if (_phase == AppPhase.Work)
-            BeginWorkout(manual: true);
+            EnterReady(fromDue: false);
         else if (_phase == AppPhase.GetReady)
-            BeginWorkout(manual: false);
+            BeginWorkout();
         else if (_phase == AppPhase.Complete)
             StartNewCycle();
     }
@@ -721,7 +774,10 @@ internal sealed class MainForm : Form
         if (_phase == AppPhase.Complete)
             StartNewCycle();
 
-        BeginWorkout(manual: true);
+        if (_phase == AppPhase.Work)
+            EnterReady(fromDue: false);
+        RestoreWindow();
+        ShowPage(_nowPage);
     }
 
     private void EnterReady(bool fromDue)
@@ -764,9 +820,18 @@ internal sealed class MainForm : Form
         UpdateUi();
     }
 
-    private void BeginWorkout(bool manual)
+    private void BeginWorkout()
     {
         if (_phase == AppPhase.Workout) return;
+
+        if (_readyForNextExercise && _plan is not null)
+        {
+            _readyForNextExercise = false;
+            _phase = AppPhase.Workout;
+            StartExerciseStep();
+            ShowPage(_workoutPage);
+            return;
+        }
 
         try { _plan = _scheduler.Build(_settings); }
         catch (InvalidOperationException ex)
@@ -777,7 +842,7 @@ internal sealed class MainForm : Form
         EnsureSession();
         _stepIndex = 0;
         _phase = AppPhase.Workout;
-        _workoutStartedAt = DateTimeOffset.Now;
+        _movementSeconds = 0;
 
         _db.BeginSession(_sessionId!.Value, _plan, _settings.MaxDifficulty);
         StartExerciseStep();
@@ -794,7 +859,8 @@ internal sealed class MainForm : Form
         }
 
         var step = _plan.Steps[_stepIndex];
-        _phaseEndsAt = DateTimeOffset.Now.AddSeconds(step.Seconds);
+        _exerciseStartedAt = DateTimeOffset.Now;
+        _phaseEndsAt = _exerciseStartedAt.AddSeconds(step.Seconds);
         _db.MarkExerciseStarted(_sessionId!.Value, _stepIndex);
         LoadExercise(step);
     }
@@ -827,13 +893,18 @@ internal sealed class MainForm : Form
     {
         if (_phase != AppPhase.Workout || _plan is null || !_sessionId.HasValue) return;
 
+        _movementSeconds += Math.Min(_plan.Steps[_stepIndex].Seconds, Math.Max(0, (DateTimeOffset.Now - _exerciseStartedAt).TotalSeconds));
         _db.CompleteExercise(_sessionId.Value, _stepIndex, skipped);
         _stepIndex++;
 
         if (_stepIndex >= _plan.Steps.Count)
             CompleteWorkout();
         else
-            StartExerciseStep();
+        {
+            _readyForNextExercise = true;
+            _phase = AppPhase.GetReady;
+            EnterReady(fromDue: false);
+        }
     }
 
     private void SkipRemainingWorkout()
@@ -852,7 +923,7 @@ internal sealed class MainForm : Form
     {
         if (!_sessionId.HasValue) return;
 
-        var seconds = Math.Max(1, (int)(DateTimeOffset.Now - _workoutStartedAt).TotalSeconds);
+        var seconds = Math.Max(1, (int)Math.Round(_movementSeconds));
         _db.CompleteSession(_sessionId.Value, seconds);
 
         _phase = AppPhase.Complete;
@@ -876,6 +947,9 @@ internal sealed class MainForm : Form
     private void SkipSession()
     {
         EnsureSession();
+        if (_readyForNextExercise && _plan is not null && _sessionId.HasValue)
+            for (var i = _stepIndex; i < _plan.Steps.Count; i++)
+                _db.CompleteExercise(_sessionId.Value, i, skipped: true);
         if (_sessionId.HasValue) _db.SkipSession(_sessionId.Value);
         StartNewCycle();
     }
@@ -918,9 +992,11 @@ internal sealed class MainForm : Form
         else if (_phase == AppPhase.GetReady)
         {
             var remain = Math.Max(0, (_phaseEndsAt - DateTimeOffset.Now).TotalSeconds);
-            _nowTitle.Text = "Wstań. Start za";
+            _nowTitle.Text = _readyForNextExercise ? "Następne ćwiczenie za" : "Wstań. Start za";
             _timerLabel.Text = FormatLongTime(remain);
-            _nowSubtitle.Text = "Możesz zacząć od razu. Snooze wraca do odliczania i zachowuje historię odroczenia.";
+            _nowSubtitle.Text = _readyForNextExercise && _plan is not null
+                ? $"{_plan.Steps[_stepIndex].Exercise.Name}. Kliknij Zacznij teraz, aby pominąć odliczanie."
+                : "Możesz zacząć od razu. Snooze wraca do odliczania i zachowuje historię odroczenia.";
             _primaryAction.Text = "Zacznij teraz";
             _primaryAction.Visible = true;
             _snoozeButton.Text = $"+{_settings.SnoozeMinutes} min";
