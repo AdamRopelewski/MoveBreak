@@ -16,9 +16,10 @@ internal sealed class WorkoutScheduler
         var pool = ExerciseCatalog.All
             .Where(x => x.Difficulty <= maxDifficulty)
             .Where(x => settings.AllowFloorExercises || !x.RequiresFloor)
+            .Where(x => settings.AllowWallExercises || !x.RequiresWall)
             .ToList();
         if (pool.Count == 0)
-            throw new InvalidOperationException("Brak ćwiczeń dla wybranej trudności i ustawienia podłogi. Zmień ustawienia sesji.");
+            throw new InvalidOperationException("Brak ćwiczeń dla wybranej trudności i ustawień podłogi lub ściany. Zmień ustawienia sesji.");
 
         var lastFocus = _db.GetLastCompletedFocusToday();
         var counts = _db.GetFocusCountsToday();

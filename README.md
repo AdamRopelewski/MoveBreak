@@ -11,9 +11,12 @@ WinFormsowy przypominacz o ruchu dla osób spędzających dużo czasu przy kompu
 - 60 s przygotowania przed pierwszym i każdym następnym ćwiczeniem; `Zacznij teraz` pomija odliczanie
 - ręczne `Trening teraz` uruchamia przygotowanie
 - domyślnie 4 ćwiczenia po około minutę ruchu; czas przygotowania wydłuża całą sesję
+- po 60 s licznik ćwiczenia zatrzymuje się na `00:00`; `Gotowe / następne` potwierdza zakończenie, a `Poprzednie` uruchamia poprzednie ćwiczenie od początku
+- karta `Teraz` wraca do aktywnego ćwiczenia
 - scheduler nie powtarza tej samej głównej partii w dwóch kolejnych ukończonych sesjach
 - 16 aktywnych ćwiczeń w 3 poziomach trudności; 16 wpisów czeka na zgodne ilustracje
 - opcjonalne ćwiczenia na podłodze
+- opcjonalne ćwiczenia przy ścianie; trzy wpisy czekają na GIF-y
 - lokalne animacje GIF działające offline; katalog w `Data/exercises.json`
 - historia w SQLite
 - statystyki 1 / 7 / 30 dni
@@ -81,7 +84,7 @@ Nie ma light mode, gradientów ani glow.
 
 ## Katalog ćwiczeń i animacje
 
-`src/MoveBreak/Data/exercises.json` zawiera opisy ćwiczeń, nazwy lokalnych GIF-ów, źródła grafik, autorów, licencje i źródła techniki. Plik trafia do katalogu aplikacji. Aby dodać ćwiczenie, dodaj wpis do JSON-a i animowany GIF w `Assets/Exercises` obok aplikacji; uruchom aplikację ponownie. Wpisy z `enabled: false` pozostają poza planami treningu.
+`src/MoveBreak/Data/exercises.json` zawiera opisy ćwiczeń, nazwy lokalnych GIF-ów, źródła grafik, autorów, licencje i źródła techniki. Plik trafia do katalogu aplikacji. Aby dodać ćwiczenie, dodaj wpis do JSON-a i animowany GIF w `Assets/Exercises` obok aplikacji; uruchom aplikację ponownie. Wpisy z `enabled: false` pozostają poza planami treningu. Pola `requiresFloor` i `requiresWall` podlegają ustawieniom sesji.
 
 GIF-y aktywnych ćwiczeń powstały z trzech klatek SVG projektu [Workout Guide](https://github.com/bryllim/workout-guide). Grafiki są objęte [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Autorzy, linki do każdej grafiki, źródła techniki i lista brakujących ruchów są w [docs/EXERCISE_SOURCES.md](docs/EXERCISE_SOURCES.md). Kod aplikacji zachowuje swoją licencję.
 

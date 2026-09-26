@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Text.Json;
 using MoveBreak.Models;
 using MoveBreak.Services;
 
@@ -15,13 +16,23 @@ catch (InvalidDataException ex)
 
 if (all.Select(x => x.Key).Distinct(StringComparer.OrdinalIgnoreCase).Count() != all.Count)
     errors.Add("Exercise keys are not unique.");
-if (!all.Any(x => x.Difficulty == Difficulty.Easy && !x.RequiresFloor))
+if (!all.Any(x => x.Difficulty == Difficulty.Easy && !x.RequiresFloor && !x.RequiresWall))
     errors.Add("At least one easy standing exercise is required for default scheduling.");
 if (!all.Any(x => !x.IsCirculation))
     errors.Add("At least one main focus exercise is required.");
-if (all.Any(x => System.Text.RegularExpressions.Regex.IsMatch(x.Key, @"(^|_)wall($|_)", System.Text.RegularExpressions.RegexOptions.IgnoreCase) ||
-                 System.Text.RegularExpressions.Regex.IsMatch(x.Name, @"\b(wall|ścian\w*)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)))
-    errors.Add("Wall exercises must be disabled.");
+using (var document = JsonDocument.Parse(File.ReadAllText(catalogPath)))
+{
+    foreach (var entry in document.RootElement.EnumerateArray())
+    {
+        var key = entry.GetProperty("key").GetString()!;
+        var name = entry.GetProperty("name").GetString()!;
+        if (!System.Text.RegularExpressions.Regex.IsMatch(key, @"(^|_)wall($|_)", System.Text.RegularExpressions.RegexOptions.IgnoreCase) &&
+            !System.Text.RegularExpressions.Regex.IsMatch(name, @"\b(wall|ścian\w*)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            continue;
+        if (!entry.TryGetProperty("requiresWall", out var wall) || wall.ValueKind != JsonValueKind.True)
+            errors.Add($"Missing wall requirement: {key}");
+    }
+}
 
 foreach (var exercise in all)
 {

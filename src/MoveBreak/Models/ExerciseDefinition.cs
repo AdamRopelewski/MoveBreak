@@ -22,7 +22,8 @@ internal sealed record ExerciseDefinition(
     bool RequiresFloor = false,
     bool IsCirculation = false,
     bool IsPosture = false,
-    string? MediaSha256 = null);
+    string? MediaSha256 = null,
+    bool RequiresWall = false);
 
 internal sealed record WorkoutStep(ExerciseDefinition Exercise, int Seconds);
 

@@ -55,6 +55,7 @@ internal static class ExerciseCatalog
                     var mediaLicense = OptionalString(item, "mediaLicense");
                     var techniqueSource = RequiredUrl(item, "techniqueSourceUrl");
                     var requiresFloor = RequiredBool(item, "requiresFloor");
+                    var requiresWall = OptionalBool(item, "requiresWall", false);
                     var isCirculation = RequiredBool(item, "isCirculation");
                     var isPosture = RequiredBool(item, "isPosture");
                     if (!keys.Add(key)) throw new InvalidDataException($"Duplicate key '{key}'.");
@@ -66,7 +67,7 @@ internal static class ExerciseCatalog
                     if (!File.Exists(mediaPath)) throw new FileNotFoundException("Exercise GIF is missing.", mediaPath);
                     result.Add(new ExerciseDefinition(key, name, focus, difficulty, suggested, instruction,
                         mediaFile!, mediaSource!, mediaAuthor, mediaLicense, techniqueSource,
-                        requiresFloor, isCirculation, isPosture, sha));
+                        requiresFloor, isCirculation, isPosture, sha, requiresWall));
                 }
                 catch (Exception ex)
                 {

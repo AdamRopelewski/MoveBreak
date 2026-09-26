@@ -27,13 +27,13 @@ Grafiki: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Autor 
 
 ## Wpisy wyłączone
 
-Wpisy zostały w JSON-ie, aby zachować ich opisy i klucze. Nie mają przypisanego medium. Włączenie wymaga grafiki pokazującej wskazany ruch.
+Wpisy zostały w JSON-ie, aby zachować ich opisy i klucze. Nie mają przypisanego medium. Włączenie wymaga grafiki pokazującej wskazany ruch. Trzy ćwiczenia przy ścianie mają `requiresWall: true`; po dodaniu GIF-ów podlegają ustawieniu „Ćwiczenia przy ścianie”.
 
 | Klucz | Brakująca demonstracja |
 |---|---|
 | `march_in_place` | Marsz w miejscu; `walking` pokazuje bieżnię. |
 | `sit_to_stand` | Wstawanie z krzesła; dostępny przysiad na jednej nodze ze skrzynią jest innym ruchem. |
-| `wall_pushup` | Pompka o ścianę wymaga ściany; katalog ma działać bez ściany. |
+| `wall_pushup` | Pompka o ścianę; brak animacji pokazującej ten ruch. |
 | `shoulder_blade_squeeze` | Ściąganie łopatek bez gumy; band-pull-apart wymaga gumy. |
 | `wall_slides` | Ruch wymaga ściany. |
 | `hip_hinge` | Skłon biodrowy bez obciążenia; good-morning używa sztangi. |

@@ -70,6 +70,7 @@
     "instruction": "Dłonie na wysokości klatki. Utrzymuj ciało w jednej linii i zegnij łokcie bez zapadania barków.",
     "techniqueSourceUrl": "https://www.nhs.uk/live-well/exercise/strength-exercises/",
     "requiresFloor": false,
+    "requiresWall": true,
     "isCirculation": false,
     "isPosture": false,
     "enabled": false
@@ -96,6 +97,7 @@
     "instruction": "Plecy blisko ściany. Przesuwaj ręce w górę tylko tak wysoko, jak utrzymujesz kontrolę.",
     "techniqueSourceUrl": "https://www.acefitness.org/resources/everyone/exercise-library/",
     "requiresFloor": false,
+    "requiresWall": true,
     "isCirculation": false,
     "isPosture": true,
     "enabled": false
@@ -197,6 +199,7 @@
     "instruction": "Plecy oprzyj o ścianę. Zejdź tylko do zakresu, który kontrolujesz, kolana prowadź nad stopami.",
     "techniqueSourceUrl": "https://www.nhs.uk/live-well/exercise/strength-exercises/",
     "requiresFloor": false,
+    "requiresWall": true,
     "isCirculation": false,
     "isPosture": false,
     "enabled": false

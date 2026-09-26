@@ -32,6 +32,7 @@ internal sealed class MainForm : Form
     private bool _readyForNextExercise;
     private DateTimeOffset _exerciseStartedAt;
     private double _movementSeconds;
+    private double[] _stepMovementSeconds = [];
 
     private Panel _nowPage = null!;
     private Label _nowTitle = null!;
@@ -55,6 +56,7 @@ internal sealed class MainForm : Form
     private Label _exerciseTimer = null!;
     private Label _exerciseSuggested = null!;
     private AccentProgressBar _exerciseProgress = null!;
+    private Button _previousExerciseButton = null!;
     private LinkLabel _sourceLink = null!;
 
     private Panel _historyPage = null!;
@@ -81,6 +83,7 @@ internal sealed class MainForm : Form
     private CheckBox _notifications = null!;
     private CheckBox _startup = null!;
     private CheckBox _allowFloor = null!;
+    private CheckBox _allowWall = null!;
     private Label _settingsSaved = null!;
 
     public MainForm(Database db, AppSettings settings, WorkoutScheduler scheduler)
@@ -138,7 +141,7 @@ internal sealed class MainForm : Form
         sidebar.Controls.Add(tagline);
 
         var y = 102;
-        AddNav(sidebar, "Teraz", "now", y, () => ShowPage(_nowPage)); y += 50;
+        AddNav(sidebar, "Teraz", "now", y, () => ShowPage(_phase == AppPhase.Workout ? _workoutPage : _nowPage)); y += 50;
         AddNav(sidebar, "Historia", "history", y, () => { RefreshHistory(); ShowPage(_historyPage); }); y += 50;
         AddNav(sidebar, "Ustawienia", "settings", y, () => ShowPage(_settingsPage));
 
@@ -393,15 +396,21 @@ internal sealed class MainForm : Form
         };
         detailCard.Controls.Add(_exerciseProgress);
 
+        _previousExerciseButton = Theme.Button("Poprzednie");
+        _previousExerciseButton.Size = new Size(132, 44);
+        _previousExerciseButton.Location = new Point(22, 356);
+        _previousExerciseButton.Click += (_, _) => PreviousExercise();
+        detailCard.Controls.Add(_previousExerciseButton);
+
         var next = Theme.Button("Gotowe / następne", true);
-        next.Size = new Size(142, 44);
-        next.Location = new Point(22, 356);
+        next.Size = new Size(170, 44);
+        next.Location = new Point(166, 356);
         next.Click += (_, _) => AdvanceExercise(skipped: false);
         detailCard.Controls.Add(next);
 
         var stop = Theme.Button("Zakończ sesję");
-        stop.Size = new Size(152, 44);
-        stop.Location = new Point(174, 356);
+        stop.Size = new Size(314, 44);
+        stop.Location = new Point(22, 402);
         stop.Click += (_, _) => SkipRemainingWorkout();
         detailCard.Controls.Add(stop);
 
@@ -409,7 +418,7 @@ internal sealed class MainForm : Form
         {
             Text = "Technika / źródło",
             AutoSize = true,
-            Location = new Point(22, 420),
+            Location = new Point(22, 450),
             LinkColor = Theme.Teal,
             ActiveLinkColor = Theme.Accent,
             VisitedLinkColor = Theme.Teal,
@@ -608,6 +617,7 @@ internal sealed class MainForm : Form
         _notifications = AddCheck(card, "Powiadomienia", "Balonik z traya, gdy nadejdzie czas przerwy.", _settings.NotificationsEnabled, ref y);
         _startup = AddCheck(card, "Start z Windowsem", "Uruchom w trayu i od razu zacznij odliczanie.", _settings.StartWithWindows, ref y);
         _allowFloor = AddCheck(card, "Ćwiczenia na podłodze", "Pozwala na plank, klasyczne pompki i mountain climbers.", _settings.AllowFloorExercises, ref y);
+        _allowWall = AddCheck(card, "Ćwiczenia przy ścianie", "Wymaga GIF-ów, aby wyłączone ćwiczenia pojawiły się w treningu.", _settings.AllowWallExercises, ref y);
 
         var save = Theme.Button("Zapisz ustawienia", true);
         save.Size = new Size(180, 42);
@@ -728,6 +738,7 @@ internal sealed class MainForm : Form
         _stepIndex = 0;
         _readyForNextExercise = false;
         _movementSeconds = 0;
+        _stepMovementSeconds = [];
 
         ShowPage(_nowPage);
         UpdateNowStats();
@@ -742,8 +753,6 @@ internal sealed class MainForm : Form
             EnterReady(fromDue: true);
         else if (_phase == AppPhase.GetReady && now >= _phaseEndsAt)
             BeginWorkout();
-        else if (_phase == AppPhase.Workout && now >= _phaseEndsAt)
-            AdvanceExercise(skipped: false);
         else if (_phase == AppPhase.Complete && now >= _phaseEndsAt)
             StartNewCycle();
 
@@ -843,6 +852,7 @@ internal sealed class MainForm : Form
         _stepIndex = 0;
         _phase = AppPhase.Workout;
         _movementSeconds = 0;
+        _stepMovementSeconds = new double[_plan.Steps.Count];
 
         _db.BeginSession(_sessionId!.Value, _plan, _settings.MaxDifficulty);
         StartExerciseStep();
@@ -863,6 +873,7 @@ internal sealed class MainForm : Form
         _phaseEndsAt = _exerciseStartedAt.AddSeconds(step.Seconds);
         _db.MarkExerciseStarted(_sessionId!.Value, _stepIndex);
         LoadExercise(step);
+        _previousExerciseButton.Enabled = _stepIndex > 0;
     }
 
     private void LoadExercise(WorkoutStep step)
@@ -893,7 +904,9 @@ internal sealed class MainForm : Form
     {
         if (_phase != AppPhase.Workout || _plan is null || !_sessionId.HasValue) return;
 
-        _movementSeconds += Math.Min(_plan.Steps[_stepIndex].Seconds, Math.Max(0, (DateTimeOffset.Now - _exerciseStartedAt).TotalSeconds));
+        var elapsed = Math.Min(_plan.Steps[_stepIndex].Seconds, Math.Max(0, (DateTimeOffset.Now - _exerciseStartedAt).TotalSeconds));
+        _movementSeconds += elapsed - _stepMovementSeconds[_stepIndex];
+        _stepMovementSeconds[_stepIndex] = elapsed;
         _db.CompleteExercise(_sessionId.Value, _stepIndex, skipped);
         _stepIndex++;
 
@@ -905,6 +918,17 @@ internal sealed class MainForm : Form
             _phase = AppPhase.GetReady;
             EnterReady(fromDue: false);
         }
+    }
+
+    private void PreviousExercise()
+    {
+        if (_phase != AppPhase.Workout || _plan is null || !_sessionId.HasValue || _stepIndex == 0) return;
+
+        _stepIndex--;
+        _movementSeconds -= _stepMovementSeconds[_stepIndex];
+        _stepMovementSeconds[_stepIndex] = 0;
+        StartExerciseStep();
+        UpdateUi();
     }
 
     private void SkipRemainingWorkout()
@@ -1084,6 +1108,7 @@ internal sealed class MainForm : Form
         _settings.NotificationsEnabled = _notifications.Checked;
         _settings.StartWithWindows = _startup.Checked;
         _settings.AllowFloorExercises = _allowFloor.Checked;
+        _settings.AllowWallExercises = _allowWall.Checked;
         _settings.Save(_db);
         StartupService.SetEnabled(_settings.StartWithWindows);
 

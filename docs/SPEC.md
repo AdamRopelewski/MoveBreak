@@ -34,7 +34,7 @@ Każdy ekran pokazuje:
 - lokalny GIF,
 - link do źródła techniki.
 
-`Gotowe / następne` kończy bieżący timer wcześniej i zalicza ćwiczenie. Przed następnym ćwiczeniem uruchamia przygotowanie. `Zacznij teraz` pomija pozostały czas. Po ostatnim ćwiczeniu sesja kończy się bez kolejnego przygotowania.
+Po 60 sekundach licznik zatrzymuje się na `00:00`. `Gotowe / następne` zalicza ćwiczenie także przed końcem czasu. Przed następnym ćwiczeniem uruchamia przygotowanie. `Zacznij teraz` pomija pozostały czas przygotowania. `Poprzednie` wraca do poprzedniego ćwiczenia i uruchamia jego minutę od początku. Po ostatnim ćwiczeniu sesja kończy się bez kolejnego przygotowania. Karta `Teraz` otwiera aktywny ekran treningu.
 `Zakończ sesję` zapisuje sesję jako pominiętą/przerwaną.
 
 ### Complete
@@ -48,7 +48,7 @@ Cele:
 3. preferować focus, który był dziś używany rzadziej,
 4. unikać ostatnio wykonywanych konkretnych ćwiczeń,
 5. respektować maksymalny poziom trudności,
-6. respektować ustawienie dotyczące ćwiczeń na podłodze,
+6. respektować ustawienia dotyczące ćwiczeń na podłodze i przy ścianie,
 7. kończyć lżejszym ruchem albo elementem posturalnym.
 
 Fokusy:
