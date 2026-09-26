@@ -18,9 +18,11 @@ WinFormsowy przypominacz o ruchu dla osób spędzających dużo czasu przy kompu
 - opcjonalne ćwiczenia na podłodze
 - opcjonalne ćwiczenia przy ścianie
 - lokalne animacje GIF działające offline; katalog w `Data/exercises.json`
-- historia w SQLite: wybór dnia, lista ćwiczeń w sesji i eksport JSON z wybranego zakresu dat (obie daty włącznie)
+- historia w SQLite: kliknięcie dnia na wykresie, tabela ćwiczeń w sesji i eksport JSON z zakresu wpisanego na stronie historii (obie daty włącznie)
+- galeria 32 ćwiczeń z trudnością, typem, opisem i animacją, gdy jest dostępna; kliknięcie ćwiczenia w historii otwiera te same szczegóły
 - statystyki 1 / 7 / 30 dni
 - zapis snooze, opóźnienia, ukończeń i minut ruchu
+- średnie opóźnienie to średni czas od planowanej przerwy do startu rozpoczętych sesji; wcześniejszy start liczy się jako zero
 - tray, powiadomienia i autostart
 - dwa krótkie dźwięki oraz master volume 0–100%
 - proste konfetti po ukończeniu

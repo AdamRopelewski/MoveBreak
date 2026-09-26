@@ -3,6 +3,7 @@ using MoveBreak.Controls;
 using MoveBreak.Models;
 using MoveBreak.Services;
 using System.Diagnostics;
+using System.Globalization;
 using System.Text.Json;
 
 namespace MoveBreak.Forms;
@@ -79,11 +80,26 @@ internal sealed class MainForm : Form
     private DarkScrollHost _historyScroll = null!;
     private Button _history7 = null!;
     private Button _history30 = null!;
-    private DateTimePicker _historyDate = null!;
+    private DateTime _historyDate = DateTime.Today;
+    private TextBox _exportFrom = null!;
+    private TextBox _exportThrough = null!;
     private Button _historyExport = null!;
     private Label _historyDayTitle = null!;
     private long? _historySelectedSessionId;
     private int _historyDays = 7;
+
+    private Panel _galleryPage = null!;
+    private Panel _exerciseDetailPage = null!;
+    private FlowLayoutPanel _galleryItems = null!;
+    private Label _detailTitle = null!;
+    private Label _detailMeta = null!;
+    private Label _detailInstruction = null!;
+    private Label _detailSource = null!;
+    private LinkLabel _detailTechniqueLink = null!;
+    private LinkLabel _detailMediaLink = null!;
+    private PictureBox _detailImage = null!;
+    private Label _detailMissing = null!;
+    private Control _detailReturnPage = null!;
 
     private Panel _settingsPage = null!;
     private NumericUpDown _workMinutes = null!;
@@ -122,6 +138,7 @@ internal sealed class MainForm : Form
         BuildPreparePage();
         BuildWorkoutPage();
         BuildHistoryPage();
+        BuildGalleryPage();
         BuildSettingsPage();
         BuildTray();
 
@@ -160,6 +177,7 @@ internal sealed class MainForm : Form
         var y = 102;
         AddNav(sidebar, "Teraz", "now", y, () => ShowPage(_phase == AppPhase.Workout ? _workoutPage : _phase == AppPhase.GetReady ? _preparePage : _nowPage)); y += 50;
         AddNav(sidebar, "Historia", "history", y, () => { RefreshHistory(); ShowPage(_historyPage); }); y += 50;
+        AddNav(sidebar, "Ćwiczenia", "gallery", y, () => ShowPage(_galleryPage)); y += 50;
         AddNav(sidebar, "Ustawienia", "settings", y, () => ShowPage(_settingsPage));
 
         var dbInfo = Theme.Label("Dane lokalne\nSQLite • offline", 8.5f, Theme.Dim);
@@ -202,7 +220,7 @@ internal sealed class MainForm : Form
             pair.Value.ForeColor = Theme.Soft;
             pair.Value.BackColor = Color.Transparent;
         }
-        var key = page == _historyPage ? "history" : page == _settingsPage ? "settings" : "now";
+        var key = page == _historyPage || page == _exerciseDetailPage && _detailReturnPage == _historyPage ? "history" : page == _galleryPage || page == _exerciseDetailPage ? "gallery" : page == _settingsPage ? "settings" : "now";
         if (_navButtons.TryGetValue(key, out var active))
         {
             active.ForeColor = Theme.Accent;
@@ -575,6 +593,10 @@ internal sealed class MainForm : Form
         _historyPlanned = AddMetric(metrics, 0, "PLANOWANE", "0");
         _historyCompleted = AddMetric(metrics, 1, "UKOŃCZONE", "0%");
         _historyDelay = AddMetric(metrics, 2, "ŚR. OPÓŹNIENIE", "0 min");
+        var delayTip = new ToolTip();
+        Disposed += (_, _) => delayTip.Dispose();
+        delayTip.SetToolTip(_historyDelay.Parent!, "Średni czas od planowanej przerwy do startu rozpoczętych sesji. Wcześniejszy start liczy się jako 0 min.");
+        delayTip.SetToolTip(_historyDelay, "Średni czas od planowanej przerwy do startu rozpoczętych sesji. Wcześniejszy start liczy się jako 0 min.");
         _historyMinutes = AddMetric(metrics, 3, "RUCH", "0 min");
 
         var chartCard = new CardPanel
@@ -594,28 +616,29 @@ internal sealed class MainForm : Form
             Size = new Size(850, 160)
         };
         chartCard.Controls.Add(_historyChart);
-        _historyChart.DaySelected += (_, day) => _historyDate.Value = day;
+        _historyChart.DaySelected += (_, day) =>
+        {
+            _historyDate = day.Date;
+            _historySelectedSessionId = null;
+            RefreshHistoryRows();
+        };
 
         _historyDayTitle = Theme.Label("Sesje z dnia", 12, Theme.Text, FontStyle.Bold);
         _historyDayTitle.Location = new Point(0, 445);
         _historyPage.Controls.Add(_historyDayTitle);
 
-        _historyDate = new DateTimePicker
-        {
-            Format = DateTimePickerFormat.Short,
-            Value = DateTime.Today,
-            BackColor = Theme.Field,
-            ForeColor = Theme.Text,
-            Location = new Point(180, 442),
-            Width = 135
-        };
-        _historyDate.ValueChanged += (_, _) =>
-        {
-            _historySelectedSessionId = null;
-            _historyChart.SelectedDay = _historyDate.Value.Date;
-            RefreshHistoryRows();
-        };
-        _historyPage.Controls.Add(_historyDate);
+        var exportFromLabel = Theme.Label("Od", 9, Theme.Muted);
+        exportFromLabel.SetBounds(364, 449, 25, 22);
+        _historyPage.Controls.Add(exportFromLabel);
+        _exportFrom = ExportDateField(Database.HistoryStartDate(DateTime.Today, _historyDays, _settings.WeekStart));
+        _exportFrom.SetBounds(392, 441, 105, 28);
+        _historyPage.Controls.Add(_exportFrom);
+        var exportThroughLabel = Theme.Label("Do", 9, Theme.Muted);
+        exportThroughLabel.SetBounds(505, 449, 25, 22);
+        _historyPage.Controls.Add(exportThroughLabel);
+        _exportThrough = ExportDateField(DateTime.Today);
+        _exportThrough.SetBounds(533, 441, 105, 28);
+        _historyPage.Controls.Add(_exportThrough);
 
         _historyExport = Theme.Button("Eksport JSON");
         _historyExport.SetBounds(755, 438, 145, 36);
@@ -641,6 +664,10 @@ internal sealed class MainForm : Form
             _history7.Left = width - 260;
             _history30.Left = width - 90;
             _historyExport.Left = width - _historyExport.Width;
+            exportThroughLabel.Left = _historyExport.Left - 244;
+            _exportThrough.Left = exportThroughLabel.Left + 28;
+            exportFromLabel.Left = exportThroughLabel.Left - 141;
+            _exportFrom.Left = exportFromLabel.Left + 28;
             metrics.Width = width;
             chartCard.Width = width;
             _historyChart.Width = chartCard.ClientSize.Width - 28;
@@ -648,6 +675,16 @@ internal sealed class MainForm : Form
             foreach (Control row in _historyRows.Controls) row.Width = Math.Max(0, width - 28);
         };
     }
+
+    private static TextBox ExportDateField(DateTime value) => new()
+    {
+        Text = value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        BackColor = Theme.Field,
+        ForeColor = Theme.Text,
+        BorderStyle = BorderStyle.FixedSingle,
+        Font = Theme.Font(9),
+        TextAlign = HorizontalAlignment.Center
+    };
 
     private static Label AddMetric(TableLayoutPanel parent, int column, string caption, string value)
     {
@@ -1212,7 +1249,7 @@ internal sealed class MainForm : Form
 
         SetHistoryButtonState(_history7, _historyDays == 7);
         SetHistoryButtonState(_history30, _historyDays == 30);
-        _historyChart.SelectedDay = _historyDate.Value.Date;
+        _historyChart.SelectedDay = _historyDate;
         RefreshHistoryRows();
     }
 
@@ -1228,7 +1265,9 @@ internal sealed class MainForm : Form
     {
         _historyRows.SuspendLayout();
         foreach (Control row in _historyRows.Controls.Cast<Control>().ToArray()) row.Dispose();
-        var sessions = _db.GetSessionsInDateRange(_historyDate.Value.Date, _historyDate.Value.Date);
+        _historyDayTitle.Text = $"Sesje z dnia {_historyDate:dd.MM.yyyy}";
+        _historyChart.SelectedDay = _historyDate;
+        var sessions = _db.GetSessionsInDateRange(_historyDate, _historyDate);
         if (sessions.Count == 0)
         {
             var empty = Theme.Label("Brak sesji w tym dniu.", 10, Theme.Muted);
@@ -1243,7 +1282,7 @@ internal sealed class MainForm : Form
             var row = new Panel
             {
                 Width = width,
-                Height = 42 + (expanded ? Math.Max(1, exercises.Count) * 28 + 8 : 0),
+                Height = 42 + (expanded ? 30 + Math.Max(1, exercises.Count) * 30 + 8 : 0),
                 BackColor = Theme.Panel,
                 Margin = new Padding(0, 0, 0, 6)
             };
@@ -1261,103 +1300,244 @@ internal sealed class MainForm : Form
             row.Controls.Add(heading);
             if (expanded)
             {
+                var table = new TableLayoutPanel
+                {
+                    Location = new Point(12, 42),
+                    Size = new Size(width - 24, 30 + Math.Max(1, exercises.Count) * 30),
+                    Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                    ColumnCount = 4,
+                    RowCount = Math.Max(1, exercises.Count) + 1,
+                    BackColor = Theme.Panel,
+                    Margin = Padding.Empty,
+                    Padding = Padding.Empty
+                };
+                table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 38));
+                table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
+                table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 75));
+                for (var tableRow = 0; tableRow < table.RowCount; tableRow++)
+                    table.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
+                var titles = new[] { "#", "Ćwiczenie", "Status", "Czas" };
+                for (var col = 0; col < 4; col++)
+                {
+                    var title = Theme.Label(titles[col], 8, Theme.Muted, FontStyle.Bold);
+                    title.Dock = DockStyle.Fill;
+                    title.TextAlign = ContentAlignment.MiddleLeft;
+                    table.Controls.Add(title, col, 0);
+                }
                 if (exercises.Count == 0)
                 {
                     var empty = Theme.Label("Brak zapisanych ćwiczeń.", 9, Theme.Muted);
-                    empty.Location = new Point(14, 48);
-                    row.Controls.Add(empty);
+                    table.Controls.Add(empty, 1, 1);
                 }
-                foreach (var exercise in exercises)
+                for (var index = 0; index < exercises.Count; index++)
                 {
-                    var name = ExerciseCatalog.All.FirstOrDefault(x => x.Key == exercise.ExerciseKey)?.Name ?? exercise.ExerciseKey;
+                    var exercise = exercises[index];
+                    var definition = ExerciseCatalog.All.FirstOrDefault(x => x.Key == exercise.ExerciseKey);
+                    var name = definition?.Name ?? exercise.ExerciseKey;
                     var state = exercise.Skipped ? "pominięte" : exercise.Completed ? "ukończone" : exercise.StartedAt.HasValue ? "rozpoczęte" : "planowane";
-                    var line = Theme.Label($"{exercise.Ordinal + 1}.  {name}    •    {state}    •    {exercise.SecondsPlanned} s", 9, Theme.Soft);
-                    line.Location = new Point(14, 48 + exercise.Ordinal * 28);
-                    row.Controls.Add(line);
+                    var cells = new[] { (exercise.Ordinal + 1).ToString(), name, state, $"{exercise.SecondsPlanned} s" };
+                    for (var col = 0; col < 4; col++)
+                    {
+                        var cell = Theme.Button(cells[col]);
+                        cell.Dock = DockStyle.Fill;
+                        cell.Margin = new Padding(0, 1, 3, 1);
+                        cell.Padding = new Padding(4, 0, 0, 0);
+                        cell.TextAlign = ContentAlignment.MiddleLeft;
+                        cell.Font = Theme.Font(9);
+                        cell.FlatAppearance.BorderSize = 0;
+                        cell.Click += (_, _) => ShowExerciseDetail(definition, exercise.ExerciseKey, _historyPage);
+                        table.Controls.Add(cell, col, index + 1);
+                    }
                 }
+                row.Controls.Add(table);
             }
             _historyRows.Controls.Add(row);
         }
         _historyRows.ResumeLayout();
     }
 
+    private void BuildGalleryPage()
+    {
+        _galleryPage = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Visible = false };
+        _content.Controls.Add(_galleryPage);
+        var header = Theme.Label("Ćwiczenia", 22, Theme.Text, FontStyle.Bold);
+        header.Location = new Point(0, 0);
+        _galleryPage.Controls.Add(header);
+        var count = Theme.Label($"{ExerciseCatalog.All.Count} ćwiczenia • wybierz, aby zobaczyć szczegóły", 9, Theme.Muted);
+        count.Location = new Point(0, 47);
+        _galleryPage.Controls.Add(count);
+        _galleryItems = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, WrapContents = true, BackColor = Theme.Bg,
+            Padding = new Padding(0, 0, SystemInformation.VerticalScrollBarWidth, 0) };
+        var galleryScroll = new DarkScrollHost(_galleryItems) { Location = new Point(0, 84) };
+        _galleryPage.Controls.Add(galleryScroll);
+        _galleryPage.Resize += (_, _) => galleryScroll.SetBounds(0, 84, _galleryPage.ClientSize.Width, Math.Max(100, _galleryPage.ClientSize.Height - 84));
+        foreach (var exercise in ExerciseCatalog.All)
+        {
+            var tile = new CardPanel { Size = new Size(216, 255), Margin = new Padding(0, 0, 12, 12) };
+            var picture = new PictureBox { Location = new Point(12, 12), Size = new Size(192, 150), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Theme.Panel };
+            picture.Disposed += (_, _) => picture.Image?.Dispose();
+            LoadOwnedImage(picture, exercise.MediaFile);
+            tile.Controls.Add(picture);
+            if (picture.Image is null)
+            {
+                var missing = Theme.Label("Brak wizualizacji", 9, Theme.Muted);
+                missing.SetBounds(35, 73, 170, 30);
+                missing.AutoSize = false;
+                missing.TextAlign = ContentAlignment.MiddleCenter;
+                tile.Controls.Add(missing);
+            }
+            var name = Theme.Label(exercise.Name, 10, Theme.Text, FontStyle.Bold);
+            name.SetBounds(12, 170, 190, 42);
+            name.AutoSize = false;
+            tile.Controls.Add(name);
+            var meta = Theme.Label($"{DifficultyName(exercise.Difficulty)} • {FocusName(exercise.Focus)}", 8.5f, Theme.Accent);
+            meta.SetBounds(12, 213, 190, 30);
+            meta.AutoSize = false;
+            tile.Controls.Add(meta);
+            foreach (Control item in tile.Controls) { item.Cursor = Cursors.Hand; item.Click += (_, _) => ShowExerciseDetail(exercise, exercise.Key, _galleryPage); }
+            tile.Cursor = Cursors.Hand;
+            tile.Click += (_, _) => ShowExerciseDetail(exercise, exercise.Key, _galleryPage);
+            _galleryItems.Controls.Add(tile);
+        }
+
+        _exerciseDetailPage = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Visible = false };
+        _content.Controls.Add(_exerciseDetailPage);
+        var back = Theme.Button("← Wróć");
+        back.SetBounds(0, 0, 110, 38);
+        back.Click += (_, _) => ShowPage(_detailReturnPage);
+        _exerciseDetailPage.Controls.Add(back);
+        _detailTitle = Theme.Label("", 22, Theme.Text, FontStyle.Bold);
+        _detailTitle.AutoSize = false;
+        _detailTitle.SetBounds(0, 58, 900, 42);
+        _exerciseDetailPage.Controls.Add(_detailTitle);
+        _detailMeta = Theme.Label("", 10, Theme.Accent);
+        _detailMeta.AutoSize = false;
+        _detailMeta.SetBounds(0, 107, 900, 32);
+        _exerciseDetailPage.Controls.Add(_detailMeta);
+        _detailImage = new PictureBox { Location = new Point(0, 155), Size = new Size(430, 430), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Theme.Panel };
+        _detailImage.Disposed += (_, _) => _detailImage.Image?.Dispose();
+        _exerciseDetailPage.Controls.Add(_detailImage);
+        _detailMissing = Theme.Label("Brak wizualizacji", 11, Theme.Muted);
+        _detailMissing.AutoSize = false;
+        _detailMissing.SetBounds(110, 354, 210, 32);
+        _detailMissing.TextAlign = ContentAlignment.MiddleCenter;
+        _exerciseDetailPage.Controls.Add(_detailMissing);
+        _detailInstruction = Theme.Label("", 11, Theme.Text);
+        _detailInstruction.SetBounds(460, 155, 425, 150);
+        _detailInstruction.AutoSize = false;
+        _exerciseDetailPage.Controls.Add(_detailInstruction);
+        _detailSource = Theme.Label("", 9, Theme.Muted);
+        _detailSource.SetBounds(460, 320, 425, 140);
+        _detailSource.AutoSize = false;
+        _exerciseDetailPage.Controls.Add(_detailSource);
+        _detailTechniqueLink = DetailLink("Źródło techniki", 460, 475);
+        _detailMediaLink = DetailLink("Źródło animacji", 460, 505);
+        _exerciseDetailPage.Resize += (_, _) =>
+        {
+            var mediaWidth = Math.Max(300, (_exerciseDetailPage.ClientSize.Width - 24) / 2);
+            _detailImage.Width = mediaWidth;
+            _detailImage.Height = Math.Max(260, Math.Min(430, _exerciseDetailPage.ClientSize.Height - 180));
+            _detailMissing.SetBounds(_detailImage.Left + (_detailImage.Width - _detailMissing.Width) / 2,
+                _detailImage.Top + (_detailImage.Height - _detailMissing.Height) / 2, _detailMissing.Width, _detailMissing.Height);
+            var textX = mediaWidth + 24;
+            var textWidth = Math.Max(200, _exerciseDetailPage.ClientSize.Width - textX);
+            foreach (var control in new Control[] { _detailInstruction, _detailSource, _detailTechniqueLink, _detailMediaLink }) { control.Left = textX; control.Width = textWidth; }
+        };
+    }
+
+    private LinkLabel DetailLink(string label, int x, int y)
+    {
+        var link = new LinkLabel { Text = label, Location = new Point(x, y), AutoSize = true, LinkColor = Theme.Teal, ActiveLinkColor = Theme.Accent };
+        link.LinkClicked += (_, _) =>
+        {
+            if (link.Tag is string url && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps)
+                OpenUrl(uri.ToString());
+        };
+        _exerciseDetailPage.Controls.Add(link);
+        return link;
+    }
+
+    private void ShowExerciseDetail(ExerciseDefinition? exercise, string key, Control returnPage)
+    {
+        _detailReturnPage = returnPage;
+        _detailTitle.Text = exercise?.Name ?? key;
+        _detailMeta.Text = exercise is null ? "Ćwiczenie z zapisanej sesji" : $"{DifficultyName(exercise.Difficulty)} • {FocusName(exercise.Focus)}";
+        _detailInstruction.Text = exercise is null ? "Brak danych w obecnym katalogu ćwiczeń." : $"Cel: {exercise.Suggested}\n\n{exercise.Instruction}";
+        _detailSource.Text = exercise is null ? "" : $"Wymaga podłogi: {(exercise.RequiresFloor ? "tak" : "nie")}\nWymaga ściany: {(exercise.RequiresWall ? "tak" : "nie")}\nAutor animacji: {(!string.IsNullOrEmpty(exercise.MediaAuthor) ? exercise.MediaAuthor : "—")}\nLicencja animacji: {(!string.IsNullOrEmpty(exercise.MediaLicense) ? exercise.MediaLicense : "—")}";
+        _detailTechniqueLink.Tag = exercise?.TechniqueSourceUrl;
+        _detailMediaLink.Tag = exercise?.MediaSourceUrl;
+        _detailTechniqueLink.Visible = !string.IsNullOrEmpty(exercise?.TechniqueSourceUrl);
+        _detailMediaLink.Visible = !string.IsNullOrEmpty(exercise?.MediaSourceUrl);
+        LoadOwnedImage(_detailImage, exercise?.MediaFile ?? "");
+        _detailMissing.Visible = _detailImage.Image is null;
+        if (_detailMissing.Visible) _detailMissing.BringToFront();
+        ShowPage(_exerciseDetailPage);
+    }
+
+    private static void LoadOwnedImage(PictureBox picture, string mediaFile)
+    {
+        var old = picture.Image;
+        picture.Image = null;
+        old?.Dispose();
+        if (string.IsNullOrEmpty(mediaFile)) return;
+        var path = Path.Combine(AppContext.BaseDirectory, "Assets", "Exercises", mediaFile);
+        try { if (File.Exists(path)) picture.Image = Image.FromFile(path); }
+        catch (Exception ex) { ErrorLog.Write(ex); }
+    }
+
     private void ExportHistory()
     {
-        using var dialog = new Form
+        if (!DateOnly.TryParseExact(_exportFrom.Text.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var from) ||
+            !DateOnly.TryParseExact(_exportThrough.Text.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var through))
         {
-            Text = "Eksport historii",
-            BackColor = Theme.Bg,
-            ForeColor = Theme.Text,
-            Font = Theme.Font(10),
-            FormBorderStyle = FormBorderStyle.FixedDialog,
-            StartPosition = FormStartPosition.CenterParent,
-            ClientSize = new Size(390, 172),
-            MaximizeBox = false,
-            MinimizeBox = false
-        };
-        var fromLabel = Theme.Label("Od", 10, Theme.Soft);
-        fromLabel.Location = new Point(22, 24);
-        dialog.Controls.Add(fromLabel);
-        var from = new DateTimePicker { Format = DateTimePickerFormat.Short, Value = Database.HistoryStartDate(DateTime.Today, _historyDays, _settings.WeekStart), Location = new Point(95, 20), Width = 260 };
-        dialog.Controls.Add(from);
-        var throughLabel = Theme.Label("Do", 10, Theme.Soft);
-        throughLabel.Location = new Point(22, 68);
-        dialog.Controls.Add(throughLabel);
-        var through = new DateTimePicker { Format = DateTimePickerFormat.Short, Value = DateTime.Today, Location = new Point(95, 64), Width = 260 };
-        dialog.Controls.Add(through);
-        var save = Theme.Button("Zapisz JSON", true);
-        save.SetBounds(95, 112, 150, 40);
-        save.Click += (_, _) =>
+            MessageBox.Show(this, "Wpisz daty w formacie RRRR-MM-DD.", "Zakres dat", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        if (from > through)
         {
-            if (from.Value.Date > through.Value.Date)
+            MessageBox.Show(this, "Data początkowa jest późniejsza niż końcowa.", "Zakres dat", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        using var file = new SaveFileDialog { Filter = "JSON (*.json)|*.json", FileName = $"movebreak-{from:yyyyMMdd}-{through:yyyyMMdd}.json", AddExtension = true };
+        if (file.ShowDialog(this) != DialogResult.OK) return;
+        try
+        {
+            var sessions = _db.GetSessionsInDateRange(from.ToDateTime(TimeOnly.MinValue), through.ToDateTime(TimeOnly.MinValue));
+            var report = new
             {
-                MessageBox.Show(dialog, "Data początkowa jest późniejsza niż końcowa.", "Zakres dat", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-            using var file = new SaveFileDialog { Filter = "JSON (*.json)|*.json", FileName = $"movebreak-{from.Value:yyyyMMdd}-{through.Value:yyyyMMdd}.json", AddExtension = true };
-            if (file.ShowDialog(dialog) != DialogResult.OK) return;
-            try
-            {
-                var sessions = _db.GetSessionsInDateRange(from.Value.Date, through.Value.Date);
-                var report = new
+                from = from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                through = through.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                sessions = sessions.Select(s => new
                 {
-                    from = from.Value.Date.ToString("yyyy-MM-dd"),
-                    through = through.Value.Date.ToString("yyyy-MM-dd"),
-                    sessions = sessions.Select(s => new
+                    s.Id,
+                    s.DueAt,
+                    s.StartedAt,
+                    s.CompletedAt,
+                    s.Status,
+                    s.Focus,
+                    s.SnoozeCount,
+                    s.DurationSec,
+                    exercises = _db.GetSessionExercises(s.Id).Select(e => new
                     {
-                        s.Id,
-                        s.DueAt,
-                        s.StartedAt,
-                        s.CompletedAt,
-                        s.Status,
-                        s.Focus,
-                        s.SnoozeCount,
-                        s.DurationSec,
-                        exercises = _db.GetSessionExercises(s.Id).Select(e => new
-                        {
-                            e.ExerciseKey,
-                            name = ExerciseCatalog.All.FirstOrDefault(x => x.Key == e.ExerciseKey)?.Name ?? e.ExerciseKey,
-                            e.Ordinal,
-                            e.SecondsPlanned,
-                            e.Completed,
-                            e.Skipped,
-                            e.StartedAt,
-                            e.CompletedAt
-                        }).ToArray()
+                        e.ExerciseKey,
+                        name = ExerciseCatalog.All.FirstOrDefault(x => x.Key == e.ExerciseKey)?.Name ?? e.ExerciseKey,
+                        e.Ordinal,
+                        e.SecondsPlanned,
+                        e.Completed,
+                        e.Skipped,
+                        e.StartedAt,
+                        e.CompletedAt
                     }).ToArray()
-                };
-                File.WriteAllText(file.FileName, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
-                dialog.DialogResult = DialogResult.OK;
-                dialog.Close();
-            }
-            catch (Exception ex)
-            {
-                ErrorLog.Write(ex);
-                MessageBox.Show(dialog, ex.Message, "Eksport historii", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        };
-        dialog.Controls.Add(save);
-        dialog.ShowDialog(this);
+                }).ToArray()
+            };
+            File.WriteAllText(file.FileName, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch (Exception ex)
+        {
+            ErrorLog.Write(ex);
+            MessageBox.Show(this, ex.Message, "Eksport historii", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private void SaveSettings()
@@ -1467,6 +1647,10 @@ internal sealed class MainForm : Form
     private sealed class DarkMenuColors : ProfessionalColorTable
     {
         public override Color MenuItemSelected => Theme.Raised;
+        public override Color MenuItemSelectedGradientBegin => Theme.Raised;
+        public override Color MenuItemSelectedGradientEnd => Theme.Raised;
+        public override Color MenuItemPressedGradientBegin => Theme.Field;
+        public override Color MenuItemPressedGradientEnd => Theme.Field;
         public override Color MenuItemBorder => Theme.LineStrong;
         public override Color ToolStripDropDownBackground => Theme.Panel;
         public override Color ImageMarginGradientBegin => Theme.Panel;
