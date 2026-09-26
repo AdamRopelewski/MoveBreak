@@ -1,0 +1,92 @@
+
+# MoveBreak
+
+WinFormsowy przypominacz o ruchu dla osób spędzających dużo czasu przy komputerze.
+
+## Co jest w tej wersji
+
+- dark mode only, paleta zgodna z Słówkuj
+- domyślny cykl 30 min
+- `+10 min` snooze, domyślnie maks. 2 razy na cykl
+- 60 s przygotowania przed automatycznym rozpoczęciem sesji
+- ręczne `Trening teraz`
+- około 4-minutowa sesja, domyślnie 4 ćwiczenia po około minutę
+- scheduler nie powtarza tej samej głównej partii w dwóch kolejnych ukończonych sesjach
+- 16 aktywnych ćwiczeń w 3 poziomach trudności; 16 wpisów czeka na zgodne ilustracje
+- opcjonalne ćwiczenia na podłodze
+- lokalne animacje GIF działające offline; katalog w `Data/exercises.json`
+- historia w SQLite
+- statystyki 1 / 7 / 30 dni
+- zapis snooze, opóźnienia, ukończeń i minut ruchu
+- tray, powiadomienia i autostart
+- dwa krótkie dźwięki oraz master volume 0–100%
+- proste konfetti po ukończeniu
+- automatyczny backup bazy, 7 ostatnich dni
+- przygotowana kolumna `profile_id`, bez implementowania logowania/chmury
+
+## Instalacja
+
+Uruchom:
+
+`setup.bat`
+
+Skrypt:
+
+1. sprawdza .NET 9 SDK,
+2. jeśli go nie ma, instaluje `Microsoft.DotNet.SDK.9` przez WinGet,
+3. przywraca pakiety NuGet,
+4. publikuje aplikację jako `win-x64`, self-contained, single-file,
+5. instaluje ją do `%LOCALAPPDATA%\Programs\MoveBreak`,
+6. tworzy skrót w Menu Start,
+7. uruchamia aplikację.
+
+Po publikacji końcowy użytkownik nie potrzebuje osobnego runtime .NET.
+
+## Dane
+
+Baza:
+`%LOCALAPPDATA%\MoveBreak\movebreak.db`
+
+Backupy:
+`%LOCALAPPDATA%\MoveBreak\backups`
+
+Log błędów:
+`%LOCALAPPDATA%\MoveBreak\logs`
+
+Odinstalowanie aplikacji nie usuwa historii.
+
+## Development
+
+- `run-dev.bat` – uruchomienie z kodu
+- `test.bat` – smoke test katalogu ćwiczeń i assetów
+- `build-release.bat` – self-contained publish do `out\publish`
+- `uninstall.bat` – usuwa aplikację, zostawia dane
+
+## Motyw
+
+Najważniejsze tokeny:
+
+- tło: `#0D0E0E`
+- panel: `#181918`
+- raised: `#1F2120`
+- pole: `#141615`
+- tekst: `#ECEDF4`
+- accent: `#99E2B4`
+- accent 2: `#88D4AB`
+- good: `#88C58C`
+- bad: `#E0787F`
+- warm: `#DDB166`
+
+Nie ma light mode, gradientów ani glow.
+
+## Katalog ćwiczeń i animacje
+
+`src/MoveBreak/Data/exercises.json` zawiera opisy ćwiczeń, nazwy lokalnych GIF-ów, źródła grafik, autorów, licencje i źródła techniki. Plik trafia do katalogu aplikacji. Aby dodać ćwiczenie, dodaj wpis do JSON-a i animowany GIF w `Assets/Exercises` obok aplikacji; uruchom aplikację ponownie. Wpisy z `enabled: false` pozostają poza planami treningu.
+
+GIF-y aktywnych ćwiczeń powstały z trzech klatek SVG projektu [Workout Guide](https://github.com/bryllim/workout-guide). Grafiki są objęte [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Autorzy, linki do każdej grafiki, źródła techniki i lista brakujących ruchów są w [docs/EXERCISE_SOURCES.md](docs/EXERCISE_SOURCES.md). Kod aplikacji zachowuje swoją licencję.
+
+Do odtworzenia GIF-ów użyj `scripts/fetch-exercise-media.ps1` z ImageMagick 7 w `PATH`. `scripts/publish.ps1` sprawdza lokalne pliki i ich SHA-256 przed publikacją. Instalacja działa bez pobierania grafik.
+
+## Uwaga
+
+To aplikacja do organizowania przerw ruchowych, nie narzędzie medyczne. Jeśli ćwiczenie powoduje ból, należy je przerwać.
