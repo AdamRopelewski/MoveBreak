@@ -1,10 +1,8 @@
-# Źródła ilustracji ćwiczeń
+# Źródła ćwiczeń
 
-16 ćwiczeń używa GIF-ów utworzonych z klatek SVG projektu [Workout Guide](https://github.com/bryllim/workout-guide) w rewizji `aac599224bb9780305239607ef98540b7e0ce389`. Każdy GIF łączy klatki 1 → 2 → 3 → 2. Konwersja SVG do GIF jest zmianą formatu; źródła i licencja pozostają podane niżej. Pozostałe 16 ćwiczeń też jest dostępnych w treningu. Do czasu dodania ilustracji aplikacja pokazuje „Brak wizualizacji” i opis ruchu.
+31 aktywnych GIF-ów powstało z dostarczonych klatek PNG. `shoulder_stretch.gif` pochodzi z Workout Guide. Dawne GIF-y są w `src/MoveBreak/Assets/ExercisesLegacy`.
 
-Grafiki: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Autor ilustracji: Bryl Lim. Klatka `push-up` zawiera adaptację [Everkinetic](https://github.com/everkinetic/data/blob/main/dist/svg/0077-tension.svg), co potwierdza [manifest Workout Guide](https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/manifest.json). Pochodzenie pozostałych klatek sprawdzono w tym samym manifeście.
-
-## Ćwiczenia z GIF-em
+## Archiwalne GIF-y Workout Guide
 
 | Ćwiczenie | GIF | Autor | Źródło grafiki | Licencja | Źródło techniki |
 |---|---|---|---|---|---|
@@ -25,31 +23,6 @@ Grafiki: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Autor 
 | Krążenie ramion | `arm_circles.gif` | Bryl Lim | [SVG 1](https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/arm-circles/frame-1.svg) [SVG 2](https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/arm-circles/frame-2.svg) [SVG 3](https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/arm-circles/frame-3.svg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Opis](https://www.acefitness.org/resources/everyone/exercise-library/) |
 | Rozciąganie barku | `shoulder_stretch.gif` | Bryl Lim | [SVG 1](https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cross-body-shoulder-stretch/frame-1.svg) [SVG 2](https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cross-body-shoulder-stretch/frame-2.svg) [SVG 3](https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cross-body-shoulder-stretch/frame-3.svg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Opis](https://www.acefitness.org/resources/everyone/exercise-library/) |
 
-## Ćwiczenia bez wizualizacji
+## Odtworzenie archiwalnego GIF-a
 
-Wpisy są włączone w JSON-ie. Nie mają przypisanego medium. Trzy ćwiczenia przy ścianie mają `requiresWall: true` i podlegają ustawieniu „Ćwiczenia przy ścianie”.
-
-| Klucz | Brakująca demonstracja |
-|---|---|
-| `march_in_place` | Marsz w miejscu; `walking` pokazuje bieżnię. |
-| `sit_to_stand` | Wstawanie z krzesła; dostępny przysiad na jednej nodze ze skrzynią jest innym ruchem. |
-| `wall_pushup` | Pompka o ścianę; brak animacji pokazującej ten ruch. |
-| `shoulder_blade_squeeze` | Ściąganie łopatek bez gumy; band-pull-apart wymaga gumy. |
-| `wall_slides` | Ruch wymaga ściany. |
-| `hip_hinge` | Skłon biodrowy bez obciążenia; good-morning używa sztangi. |
-| `reverse_lunge` | Wykrok w tył bez obciążenia; ilustracja jest opisana jako ćwiczenie z hantlami. |
-| `desk_plank` | Statyczny plank o biurko; ilustracja plank pokazuje podpor na podłodze. |
-| `standing_knee_drive` | Kontrolowane uniesienie kolana; high-knees pokazuje ruch rytmiczny. |
-| `wall_sit` | Pozycja wymaga ściany. |
-| `good_morning` | Wariant bez ciężaru; ilustracja pokazuje sztangę. |
-| `squat_calf_raise` | Połączenie przysiadu i wspięcia; osobne ilustracje nie pokazują całej sekwencji. |
-| `split_squat` | Wariant bez obciążenia; ilustracja jest opisana jako ćwiczenie z hantlami. |
-| `walking_lunge` | Wariant bez obciążenia; ilustracja jest opisana jako ćwiczenie z hantlami. |
-| `squat_knee_drive` | Połączenie przysiadu i uniesienia kolana nie występuje w bibliotece. |
-| `step_back` | Krótki krok w tył; reverse-lunge pokazuje zejście do wykroku. |
-
-## Odtworzenie GIF-ów
-
-Uruchom `scripts/fetch-exercise-media.ps1` z ImageMagick 7 (`magick.exe`) w `PATH`. Skrypt pobiera trzy SVG na wpis z `mediaFile` z adresów przypiętych do rewizji, sprawdza pliki, tworzy czteroklatkowy GIF i porównuje SHA-256 z `mediaSha256`. Aplikacja używa plików lokalnych. `scripts/publish.ps1` sprawdza komplet i hashe przypisanych GIF-ów przed publikacją.
-
-Zmiana grafiki wymaga aktualizacji `mediaSourceUrl`, `mediaAuthor`, `mediaLicense`, `mediaSha256` oraz tej tabeli. Edycja samego SVG lub GIF-a jest adaptacją objętą CC BY-SA 4.0.
+`scripts/fetch-exercise-media.ps1` pobiera tylko wpisy z adresem Workout Guide. Skrypt nie odtwarza nowych GIF-ów z klatek PNG. `scripts/publish.ps1` sprawdza SHA-256 aktywnych GIF-ów.

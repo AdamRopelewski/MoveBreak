@@ -10,7 +10,9 @@
     "requiresFloor": false,
     "isCirculation": true,
     "isPosture": false,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "march_in_place.gif",
+    "mediaSha256": "4add6c137ae8c95c61d650b07500b25a80883a01bc18194fdb24686fb355cfac"
   },
   {
     "key": "side_steps",
@@ -25,10 +27,7 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "side_steps.gif",
-    "mediaSourceUrl": "https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/lateral-shuffle/frame-1.svg",
-    "mediaAuthor": "Bryl Lim",
-    "mediaLicense": "CC BY-SA 4.0",
-    "mediaSha256": "67c94cfebfe05e028ab1f5c8160fc4f6738da9a1f2172087bf539cc6be4ef70a"
+    "mediaSha256": "aaba4462bc2f6d42c5ad7939d2bd5fc4985429f7c8d368fa91e80730802c9231"
   },
   {
     "key": "calf_raise",
@@ -43,10 +42,7 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "calf_raise.gif",
-    "mediaSourceUrl": "https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/calf-raise/frame-1.svg",
-    "mediaAuthor": "Bryl Lim",
-    "mediaLicense": "CC BY-SA 4.0",
-    "mediaSha256": "0c896e541869e4cd081e57c9a47ce7755492865fce4f92b1cff3b8e034a7d978"
+    "mediaSha256": "dc11609443f17bc536326b60cf9ae1198edd560162eecfbd44ac188cd155e537"
   },
   {
     "key": "sit_to_stand",
@@ -59,7 +55,9 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "sit_to_stand.gif",
+    "mediaSha256": "ea1c9cebe7f1b528604674b796511965d267a6a0158fe45e1664aaa9841676c1"
   },
   {
     "key": "wall_pushup",
@@ -73,7 +71,9 @@
     "requiresWall": true,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "wall_pushup.gif",
+    "mediaSha256": "a16aa672bdf49ea4c29e4dec3a5054c02a3d8ba35913321706f10d925396ee9d"
   },
   {
     "key": "shoulder_blade_squeeze",
@@ -86,7 +86,9 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": true,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "shoulder_blade_squeeze.gif",
+    "mediaSha256": "478a840384abe73601d88014502d10a4a52bbb4ea650f442feac8c49472be860"
   },
   {
     "key": "wall_slides",
@@ -100,7 +102,9 @@
     "requiresWall": true,
     "isCirculation": false,
     "isPosture": true,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "wall_slides.gif",
+    "mediaSha256": "027fcd8ff3a78d762fa2b15a021b7b255775174eb86203bac1bb3036847fd362"
   },
   {
     "key": "hip_hinge",
@@ -113,7 +117,9 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "hip_hinge.gif",
+    "mediaSha256": "6c09bb27819eaa4386700b6745791c3c42008d96a12ecb26261a50ae0a993035"
   },
   {
     "key": "bodyweight_squat",
@@ -128,10 +134,7 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "bodyweight_squat.gif",
-    "mediaSourceUrl": "https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/bodyweight-squat/frame-1.svg",
-    "mediaAuthor": "Bryl Lim",
-    "mediaLicense": "CC BY-SA 4.0",
-    "mediaSha256": "bb0957f1ef90bbc3ae889995b0d364b9bc08140b52ccb3818491fcc1276a1b66"
+    "mediaSha256": "eaf057385aeb6ee860437dd9a20955de6464f4e9d05119767685692d05c2ae72"
   },
   {
     "key": "reverse_lunge",
@@ -144,7 +147,9 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "reverse_lunge.gif",
+    "mediaSha256": "f75a5f54318512b7f5214430b1996fa1598f8fd15cde9061995ed79c22f981ff"
   },
   {
     "key": "desk_pushup",
@@ -159,10 +164,7 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "desk_pushup.gif",
-    "mediaSourceUrl": "https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/incline-push-up/frame-1.svg",
-    "mediaAuthor": "Bryl Lim",
-    "mediaLicense": "CC BY-SA 4.0",
-    "mediaSha256": "4443b7ea20b9988ad285cabb94d182c635a4df233aed25f4eebf1930d2fab685"
+    "mediaSha256": "a1d276babb68561c392ae74d66099699d6f5805bdfdba8c1b13516eacbbe2cae"
   },
   {
     "key": "desk_plank",
@@ -175,7 +177,9 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "desk_plank.gif",
+    "mediaSha256": "a05ecaafff694511064b640ae665803dc7eed11ae8ff597ed680b02ea1febbdd"
   },
   {
     "key": "standing_knee_drive",
@@ -188,7 +192,9 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "standing_knee_drive.gif",
+    "mediaSha256": "5f1a20b4ebaf5dc8ef2cfafb4f4740defcfe4c35f61c31ab13b7002cecd7ff6b"
   },
   {
     "key": "wall_sit",
@@ -202,7 +208,9 @@
     "requiresWall": true,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "wall_sit.gif",
+    "mediaSha256": "d1ed2853d0859d06d68f3b780873641b912bddf57219510e71ea56d46347ea07"
   },
   {
     "key": "good_morning",
@@ -215,7 +223,9 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "good_morning.gif",
+    "mediaSha256": "51c1f7362c378adbd300801c7bb980e691b27f97032fd7d9d12f467a406f3e4a"
   },
   {
     "key": "squat_calf_raise",
@@ -228,7 +238,9 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "squat_calf_raise.gif",
+    "mediaSha256": "990745767c616a4eebfaa252fdd44dc4501f9c7b6ce115e5675d2fb6c410e008"
   },
   {
     "key": "split_squat",
@@ -241,7 +253,9 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "split_squat.gif",
+    "mediaSha256": "8d8ae61c44df9832359a3eb606a1e1c70d2b506631a4a8be9fa37dac46b74322"
   },
   {
     "key": "pushup",
@@ -256,10 +270,7 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "pushup.gif",
-    "mediaSourceUrl": "https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/push-up/frame-1.svg",
-    "mediaAuthor": "Bryl Lim, Everkinetic",
-    "mediaLicense": "CC BY-SA 4.0",
-    "mediaSha256": "966491a4468757bad2871fb3be1ea2d81571c114a61e3f2d02923f5051d0b52b"
+    "mediaSha256": "0c66ceedd06e20efa3dc9d1fffcc31b8ab26b8981b7acdb6a96a3586ac271569"
   },
   {
     "key": "pike_pushup",
@@ -274,10 +285,7 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "pike_pushup.gif",
-    "mediaSourceUrl": "https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/pike-push-up/frame-1.svg",
-    "mediaAuthor": "Bryl Lim",
-    "mediaLicense": "CC BY-SA 4.0",
-    "mediaSha256": "d4529a38b5135b881298cab04ce91bc21499cb8cce344be207b871c93e7d8770"
+    "mediaSha256": "07b5cd56954d22a1b2bde0dda2bf96a91532ab5f61cac66e64e6d09c5cb05fa4"
   },
   {
     "key": "plank",
@@ -292,10 +300,7 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "plank.gif",
-    "mediaSourceUrl": "https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/plank/frame-1.svg",
-    "mediaAuthor": "Bryl Lim",
-    "mediaLicense": "CC BY-SA 4.0",
-    "mediaSha256": "e875829314fb4463c3b59280ce2d62ad03a6e844f3fac1180c92c6326bd56b06"
+    "mediaSha256": "9cf0db6aeac7a674df95efc6ee3aff51970ce9cd748667cf19fe14635117a720"
   },
   {
     "key": "mountain_climber",
@@ -310,10 +315,7 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "mountain_climber.gif",
-    "mediaSourceUrl": "https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/mountain-climber/frame-1.svg",
-    "mediaAuthor": "Bryl Lim",
-    "mediaLicense": "CC BY-SA 4.0",
-    "mediaSha256": "efee829bb34d0aa594ff96dbd91f3dc16d87b692cbcea87c00b3ce9dedbb2551"
+    "mediaSha256": "1bb84b5e90f9104d1990462f0e3b5087316f312b3e961abe58cc0d0f6812f50f"
   },
   {
     "key": "high_knees_low_impact",
@@ -328,10 +330,7 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "high_knees_low_impact.gif",
-    "mediaSourceUrl": "https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/high-knees/frame-1.svg",
-    "mediaAuthor": "Bryl Lim",
-    "mediaLicense": "CC BY-SA 4.0",
-    "mediaSha256": "2d672f834d978bb547cbb313a38c6529645b20395cd19529d5784b6e2262a2fc"
+    "mediaSha256": "b64732e85adb1f538ce34a77550eca9eca9683e6450dc8dbc339dc8d4f2f189d"
   },
   {
     "key": "walking_lunge",
@@ -344,7 +343,9 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "walking_lunge.gif",
+    "mediaSha256": "a6f453e6e74c96a06616ab7e75c4271f3a652ff2b24d8fb66c7fb1e50ab16442"
   },
   {
     "key": "squat_knee_drive",
@@ -357,7 +358,9 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "squat_knee_drive.gif",
+    "mediaSha256": "3c908774f1792f771081a600a01a6ad47ec782c3a40f8d5fbe3e316892b8a91a"
   },
   {
     "key": "step_back",
@@ -370,7 +373,9 @@
     "requiresFloor": false,
     "isCirculation": true,
     "isPosture": false,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "step_back.gif",
+    "mediaSha256": "cd1299e4af5ebc55730f0bcf311b2a6b74dee9a20085f1cd1994d23c40593aa4"
   },
   {
     "key": "forward_lunge",
@@ -383,12 +388,9 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "mediaFile": "forward_lunge.gif",
-    "mediaSourceUrl": "https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/forward-lunge/frame-1.svg",
-    "mediaAuthor": "Bryl Lim",
-    "mediaLicense": "CC BY-SA 4.0",
     "enabled": true,
-    "mediaSha256": "5bf6df5ac74a7fe7afa97e4be3ede74da30e330a8211e7fbac556d33f7b36fe6"
+    "mediaFile": "forward_lunge.gif",
+    "mediaSha256": "847fa5b8edc64d592111f8a828abb96ac492147a4a172779133dda056bbce0ae"
   },
   {
     "key": "lateral_lunge",
@@ -401,12 +403,9 @@
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": false,
-    "mediaFile": "lateral_lunge.gif",
-    "mediaSourceUrl": "https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/lateral-lunge/frame-1.svg",
-    "mediaAuthor": "Bryl Lim",
-    "mediaLicense": "CC BY-SA 4.0",
     "enabled": true,
-    "mediaSha256": "2fd64632fd160dfe93799aa8b833363019162b956773c743971aef220ab2bb32"
+    "mediaFile": "lateral_lunge.gif",
+    "mediaSha256": "2094734be2a2d4e0a8a317e7bc555c1b6402861d3c8663c79560aa98f134ecea"
   },
   {
     "key": "single_leg_calf_raise",
@@ -419,12 +418,9 @@
     "requiresFloor": false,
     "isCirculation": true,
     "isPosture": false,
-    "mediaFile": "single_leg_calf_raise.gif",
-    "mediaSourceUrl": "https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/single-leg-calf-raise/frame-1.svg",
-    "mediaAuthor": "Bryl Lim",
-    "mediaLicense": "CC BY-SA 4.0",
     "enabled": true,
-    "mediaSha256": "dd31701b4073c9c54f214aceac2e86a42eed18fa34f9d183b1a23f50c976309b"
+    "mediaFile": "single_leg_calf_raise.gif",
+    "mediaSha256": "b1180c6be16fe32abeec9b9786d5523500cd7d2c643b0d8c466b3c4b2cc7730d"
   },
   {
     "key": "scapular_pushup",
@@ -437,12 +433,9 @@
     "requiresFloor": true,
     "isCirculation": false,
     "isPosture": false,
-    "mediaFile": "scapular_pushup.gif",
-    "mediaSourceUrl": "https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/scapular-push-up/frame-1.svg",
-    "mediaAuthor": "Bryl Lim",
-    "mediaLicense": "CC BY-SA 4.0",
     "enabled": true,
-    "mediaSha256": "4f211b9821d034bc6e88ace167b3a58ebcedb35c5d60e03d3c379d2d990b3962"
+    "mediaFile": "scapular_pushup.gif",
+    "mediaSha256": "620c59dafc590ef037ef48194677003ec2407d4210a35a58ede46d171cce594e"
   },
   {
     "key": "plank_shoulder_tap",
@@ -455,12 +448,9 @@
     "requiresFloor": true,
     "isCirculation": false,
     "isPosture": false,
-    "mediaFile": "plank_shoulder_tap.gif",
-    "mediaSourceUrl": "https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/plank-shoulder-tap/frame-1.svg",
-    "mediaAuthor": "Bryl Lim",
-    "mediaLicense": "CC BY-SA 4.0",
     "enabled": true,
-    "mediaSha256": "27855fbbf211a698a282e1cc59f8967548f0d86ed2241b8506c514d9530e20fd"
+    "mediaFile": "plank_shoulder_tap.gif",
+    "mediaSha256": "b00f83e55ed54ea7f1ee0d66b6201c441c2377946169e67294d578b2dd250268"
   },
   {
     "key": "arm_circles",
@@ -469,16 +459,13 @@
     "difficulty": "Easy",
     "suggested": "15–30 s / kierunek",
     "instruction": "Wyprostuj ramiona na boki. Rysuj małe koła i zmień kierunek.",
-    "mediaFile": "arm_circles.gif",
-    "mediaSourceUrl": "https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/arm-circles/frame-1.svg",
-    "mediaAuthor": "Bryl Lim",
-    "mediaLicense": "CC BY-SA 4.0",
     "techniqueSourceUrl": "https://www.acefitness.org/resources/everyone/exercise-library/",
     "requiresFloor": false,
     "isCirculation": true,
     "isPosture": false,
     "enabled": true,
-    "mediaSha256": "a09d782e6acb89a2998173b3e92a1cfc4431640c0149e837fc5ae49e621c6456"
+    "mediaFile": "arm_circles.gif",
+    "mediaSha256": "649922dfc7e600af45e8abd8677dbedeba2ab10bf36422f8ccb60c967f34e592"
   },
   {
     "key": "shoulder_stretch",

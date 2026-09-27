@@ -11,7 +11,7 @@ New-Item -ItemType Directory -Path $work | Out-Null
 
 try {
     foreach ($item in $items) {
-        if ([string]::IsNullOrEmpty($item.mediaFile)) { continue }
+        if ([string]::IsNullOrEmpty($item.mediaSourceUrl)) { continue }
         if ($item.key -notmatch '^[a-z0-9_]+$') { throw "Invalid key: $($item.key)" }
         if ($item.mediaFile -notmatch '^[a-z0-9_]+\.gif$') { throw "Invalid mediaFile for $($item.key)." }
         if ($item.mediaSourceUrl -notmatch '^https://raw\.githubusercontent\.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/[a-z0-9-]+/frame-1\.svg$') {
@@ -51,7 +51,7 @@ try {
     }
     New-Item -ItemType Directory -Force -Path $assetDir | Out-Null
     foreach ($item in $items) {
-        if ([string]::IsNullOrEmpty($item.mediaFile)) { continue }
+        if ([string]::IsNullOrEmpty($item.mediaSourceUrl)) { continue }
         Copy-Item -LiteralPath (Join-Path $work $item.mediaFile) -Destination (Join-Path $assetDir $item.mediaFile) -Force
     }
 }

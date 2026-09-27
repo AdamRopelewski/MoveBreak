@@ -61,8 +61,6 @@ internal static class ExerciseCatalog
                     if (!enabled) continue;
                     if (mediaFile is not null)
                     {
-                        if (mediaSource is null || mediaAuthor is null || mediaLicense is null)
-                            throw new InvalidDataException("Media source, author and license are required when mediaFile is set.");
                         var mediaPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Exercises", mediaFile);
                         if (!File.Exists(mediaPath))
                         {

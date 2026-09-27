@@ -86,11 +86,11 @@ Nie ma light mode, gradientów ani glow.
 
 ## Katalog ćwiczeń i animacje
 
-`src/MoveBreak/Data/exercises.json` zawiera opisy ćwiczeń, źródła techniki oraz opcjonalne nazwy lokalnych GIF-ów, źródła grafik, autorów i licencje. Plik trafia do katalogu aplikacji. Aby dodać ćwiczenie, dodaj wpis do JSON-a i uruchom aplikację ponownie. Bez pola `mediaFile` ćwiczenie działa bez wizualizacji. Aby dodać animację, umieść GIF w `Assets/Exercises` obok aplikacji i uzupełnij pola `mediaFile`, `mediaSourceUrl`, `mediaAuthor` i `mediaLicense`. Wpisy z `enabled: false` pozostają poza planami treningu. Pola `requiresFloor` i `requiresWall` podlegają ustawieniom sesji.
+`src/MoveBreak/Data/exercises.json` zawiera opisy ćwiczeń, źródła techniki i nazwy lokalnych GIF-ów. Plik trafia do katalogu aplikacji. Aby dodać ćwiczenie, dodaj wpis do JSON-a i uruchom aplikację ponownie. Animację umieść w `Assets/Exercises` i podaj `mediaFile` oraz `mediaSha256`. Pola `mediaSourceUrl`, `mediaAuthor` i `mediaLicense` opisują grafiki z zewnętrznych źródeł. Wpisy z `enabled: false` pozostają poza planami treningu. Pola `requiresFloor` i `requiresWall` podlegają ustawieniom sesji.
 
-GIF-y aktywnych ćwiczeń powstały z trzech klatek SVG projektu [Workout Guide](https://github.com/bryllim/workout-guide). Grafiki są objęte [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Autorzy, linki do każdej grafiki, źródła techniki i lista brakujących ruchów są w [docs/EXERCISE_SOURCES.md](docs/EXERCISE_SOURCES.md). Kod aplikacji zachowuje swoją licencję.
+31 GIF-ów powstało z dostarczonych klatek PNG. `shoulder_stretch.gif` pochodzi z [Workout Guide](https://github.com/bryllim/workout-guide) i podlega [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Dawne GIF-y zachowano w `src/MoveBreak/Assets/ExercisesLegacy`. Źródła opisuje [docs/EXERCISE_SOURCES.md](docs/EXERCISE_SOURCES.md).
 
-Do odtworzenia GIF-ów z Workout Guide użyj `scripts/fetch-exercise-media.ps1` z ImageMagick 7 w `PATH`. Skrypt pomija ćwiczenia bez `mediaFile`. `scripts/publish.ps1` sprawdza wskazane pliki i ich SHA-256 przed publikacją. Instalacja działa bez pobierania grafik.
+`scripts/fetch-exercise-media.ps1` odtwarza GIF-y z Workout Guide z ImageMagick 7 w `PATH`. `scripts/publish.ps1` sprawdza aktywne pliki i ich SHA-256 przed publikacją. Instalacja działa bez pobierania grafik.
 
 ## Uwaga
 

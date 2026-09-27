@@ -52,8 +52,9 @@ foreach (var exercise in all)
     if (!Uri.TryCreate(exercise.TechniqueSourceUrl, UriKind.Absolute, out var techniqueUrl) || techniqueUrl.Scheme != "https")
         errors.Add($"Invalid source URL: {exercise.Key}");
     if (exercise.MediaFile.Length == 0) continue;
-    if (!Uri.TryCreate(exercise.MediaSourceUrl, UriKind.Absolute, out var mediaUrl) || mediaUrl.Scheme != "https" ||
-        exercise.MediaAuthor.Length == 0 || exercise.MediaLicense.Length == 0)
+    if ((exercise.MediaSourceUrl.Length > 0 || exercise.MediaAuthor.Length > 0 || exercise.MediaLicense.Length > 0) &&
+        (!Uri.TryCreate(exercise.MediaSourceUrl, UriKind.Absolute, out var mediaUrl) || mediaUrl.Scheme != "https" ||
+         exercise.MediaAuthor.Length == 0 || exercise.MediaLicense.Length == 0))
         errors.Add($"Invalid media attribution: {exercise.Key}");
 
     var path = Path.Combine(AppContext.BaseDirectory, "Assets", "Exercises", exercise.MediaFile);
