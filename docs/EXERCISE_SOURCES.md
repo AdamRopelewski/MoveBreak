@@ -1,6 +1,6 @@
 # Źródła ćwiczeń
 
-31 aktywnych GIF-ów powstało z dostarczonych klatek PNG. `shoulder_stretch.gif` pochodzi z Workout Guide. Dawne GIF-y są w `src/MoveBreak/Assets/ExercisesLegacy`.
+32 aktywne GIF-y powstały z dostarczonych klatek PNG. Dawne GIF-y są w `src/MoveBreak/Assets/ExercisesLegacy`.
 
 ## Archiwalne GIF-y Workout Guide
 

@@ -475,14 +475,11 @@
     "suggested": "15–30 s / stronę",
     "instruction": "Przyciągnij jedno ramię w poprzek klatki. Zmień stronę po chwili.",
     "mediaFile": "shoulder_stretch.gif",
-    "mediaSourceUrl": "https://raw.githubusercontent.com/bryllim/workout-guide/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cross-body-shoulder-stretch/frame-1.svg",
-    "mediaAuthor": "Bryl Lim",
-    "mediaLicense": "CC BY-SA 4.0",
     "techniqueSourceUrl": "https://www.acefitness.org/resources/everyone/exercise-library/",
     "requiresFloor": false,
     "isCirculation": false,
     "isPosture": true,
     "enabled": true,
-    "mediaSha256": "25ff8cedce52c97978e0fa66965fbdb286a75ff1a6a33cd3d896ef383897931c"
+    "mediaSha256": "f3ddc944195e61637ab2dbd96c046d2aa34b8990d0e89234f4cb7dab73db4c38"
   }
 ]

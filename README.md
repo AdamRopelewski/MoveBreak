@@ -88,7 +88,7 @@ Nie ma light mode, gradientów ani glow.
 
 `src/MoveBreak/Data/exercises.json` zawiera opisy ćwiczeń, źródła techniki i nazwy lokalnych GIF-ów. Plik trafia do katalogu aplikacji. Aby dodać ćwiczenie, dodaj wpis do JSON-a i uruchom aplikację ponownie. Animację umieść w `Assets/Exercises` i podaj `mediaFile` oraz `mediaSha256`. Pola `mediaSourceUrl`, `mediaAuthor` i `mediaLicense` opisują grafiki z zewnętrznych źródeł. Wpisy z `enabled: false` pozostają poza planami treningu. Pola `requiresFloor` i `requiresWall` podlegają ustawieniom sesji.
 
-31 GIF-ów powstało z dostarczonych klatek PNG. `shoulder_stretch.gif` pochodzi z [Workout Guide](https://github.com/bryllim/workout-guide) i podlega [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Dawne GIF-y zachowano w `src/MoveBreak/Assets/ExercisesLegacy`. Źródła opisuje [docs/EXERCISE_SOURCES.md](docs/EXERCISE_SOURCES.md).
+32 aktywne GIF-y powstały z dostarczonych klatek PNG. Dawne GIF-y zachowano w `src/MoveBreak/Assets/ExercisesLegacy`. Źródła opisuje [docs/EXERCISE_SOURCES.md](docs/EXERCISE_SOURCES.md).
 
 `scripts/fetch-exercise-media.ps1` odtwarza GIF-y z Workout Guide z ImageMagick 7 w `PATH`. `scripts/publish.ps1` sprawdza aktywne pliki i ich SHA-256 przed publikacją. Instalacja działa bez pobierania grafik.
 
