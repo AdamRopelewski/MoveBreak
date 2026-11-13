@@ -23,9 +23,13 @@ internal static class CatalogSmoke
                     errors.Add($"Catalog accepted invalid {variant} metadata.");
             }
             var mediaEntries = JsonNode.Parse(File.ReadAllText(source))!.AsArray();
-            var noMedia = ExerciseCatalog.Load(source);
-            if (noMedia.Count != 36 || noMedia.Count(x => x.MediaFile.Length == 0) != 4)
-                errors.Add("Expected four exercises without media.");
+            var noMediaEntry = mediaEntries[0]!.AsObject();
+            noMediaEntry.Remove("mediaFile");
+            noMediaEntry.Remove("mediaSha256");
+            File.WriteAllText(path, mediaEntries.ToJsonString());
+            var noMedia = ExerciseCatalog.Load(path, logErrors: false);
+            if (noMedia.Count != mediaEntries.Count || noMedia[0].MediaFile.Length != 0)
+                errors.Add("An exercise without media failed to load.");
             mediaEntries[0]!["mediaFile"] = "missing-smoke.gif";
             File.WriteAllText(path, mediaEntries.ToJsonString());
             var missingMedia = ExerciseCatalog.Load(path, logErrors: false);

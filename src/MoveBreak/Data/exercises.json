@@ -529,7 +529,9 @@
     "requiresWall": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "bird_dog.gif",
+    "mediaSha256": "4d0bfc82d30fcc0f744cc7c3507e958406f597ae5608b079300cbf137bd87b28"
   },
   {
     "key": "seated_thoracic_rotation",
@@ -545,7 +547,9 @@
     "isCirculation": false,
     "isPosture": true,
     "enabled": true,
-    "mobilityRegion": "Thoracic"
+    "mobilityRegion": "Thoracic",
+    "mediaFile": "seated_thoracic_rotation.gif",
+    "mediaSha256": "9b4c39886df78bbc6fb59f8d99dc1d08f56c2e304f9d4baaeaaf80faee2a7259"
   },
   {
     "key": "seated_hip_march",
@@ -560,7 +564,9 @@
     "requiresWall": false,
     "isCirculation": false,
     "isPosture": false,
-    "enabled": true
+    "enabled": true,
+    "mediaFile": "seated_hip_march.gif",
+    "mediaSha256": "888f961e165288f4f332ef2638f7b1e3cffcef179adc8122ab9e6fd59c9df663"
   },
   {
     "key": "kneeling_hip_flexor_stretch",
@@ -576,6 +582,8 @@
     "isCirculation": false,
     "isPosture": true,
     "enabled": true,
-    "mobilityRegion": "Hip"
+    "mobilityRegion": "Hip",
+    "mediaFile": "kneeling_hip_flexor_stretch.gif",
+    "mediaSha256": "8e9707a0b24c77d7e006ea4eab33937d8759cc0553c7608ec9d136f776322fe3"
   }
 ]

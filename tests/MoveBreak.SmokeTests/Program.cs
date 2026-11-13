@@ -66,6 +66,18 @@ foreach (var exercise in all)
     try
     {
         using var image = Image.FromFile(path);
+        if (new[] { "bird_dog", "seated_thoracic_rotation", "seated_hip_march", "kneeling_hip_flexor_stretch" }.Contains(exercise.Key))
+        {
+            var expected = (Width: 480, Height: 480);
+            if (image.Width != expected.Width || image.Height != expected.Height)
+                errors.Add($"Unexpected dimensions for {exercise.MediaFile}: {image.Width}x{image.Height}.");
+            for (var frame = 0; frame < image.GetFrameCount(FrameDimension.Time); frame++)
+            {
+                image.SelectActiveFrame(FrameDimension.Time, frame);
+                if (((Bitmap)image).GetPixel(0, 0).A != 0)
+                    errors.Add($"Opaque background in {exercise.MediaFile}, frame {frame}.");
+            }
+        }
         if (image.RawFormat.Guid != ImageFormat.Gif.Guid ||
             !image.FrameDimensionsList.Contains(FrameDimension.Time.Guid) ||
             image.GetFrameCount(FrameDimension.Time) < 2)
