@@ -2,6 +2,7 @@
 using Microsoft.Data.Sqlite;
 using MoveBreak.Models;
 using System.Globalization;
+using System.Text.Json;
 
 namespace MoveBreak.Services;
 
@@ -101,6 +102,8 @@ internal sealed class Database
             skipped INTEGER NOT NULL DEFAULT 0,
             started_at TEXT NULL,
             completed_at TEXT NULL,
+            movement_pattern TEXT NULL,
+            exercise_difficulty INTEGER NULL,
             FOREIGN KEY(session_id) REFERENCES workout_sessions(id) ON DELETE CASCADE
         );
 
@@ -109,6 +112,27 @@ internal sealed class Database
         CREATE INDEX IF NOT EXISTS ix_exercises_session ON workout_exercises(session_id, ordinal);
         """;
         cmd.ExecuteNonQuery();
+
+        using (var tx = cn.BeginTransaction())
+        {
+            var columns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            using (var info = cn.CreateCommand())
+            {
+                info.Transaction = tx;
+                info.CommandText = "PRAGMA table_info(workout_exercises);";
+                using var reader = info.ExecuteReader();
+                while (reader.Read()) columns.Add(reader.GetString(1));
+            }
+            foreach (var (name, type) in new[] { ("movement_pattern", "TEXT"), ("exercise_difficulty", "INTEGER") })
+            {
+                if (columns.Contains(name)) continue;
+                using var alter = cn.CreateCommand();
+                alter.Transaction = tx;
+                alter.CommandText = $"ALTER TABLE workout_exercises ADD COLUMN {name} {type};";
+                alter.ExecuteNonQuery();
+            }
+            tx.Commit();
+        }
 
         using var count = cn.CreateCommand();
         count.CommandText = "SELECT COUNT(*) FROM profiles;";
@@ -186,13 +210,15 @@ internal sealed class Database
             using var cmd = cn.CreateCommand();
             cmd.Transaction = tx;
             cmd.CommandText = """
-            INSERT INTO workout_exercises(session_id, exercise_key, ordinal, seconds_planned)
-            VALUES ($session, $key, $ordinal, $seconds);
+            INSERT INTO workout_exercises(session_id, exercise_key, ordinal, seconds_planned, movement_pattern, exercise_difficulty)
+            VALUES ($session, $key, $ordinal, $seconds, $pattern, $difficulty);
             """;
             cmd.Parameters.AddWithValue("$session", sessionId);
             cmd.Parameters.AddWithValue("$key", plan.Steps[i].Exercise.Key);
             cmd.Parameters.AddWithValue("$ordinal", i);
             cmd.Parameters.AddWithValue("$seconds", plan.Steps[i].Seconds);
+            cmd.Parameters.AddWithValue("$pattern", plan.Steps[i].Exercise.Pattern.ToString());
+            cmd.Parameters.AddWithValue("$difficulty", (int)plan.Steps[i].Exercise.Difficulty);
             cmd.ExecuteNonQuery();
         }
 
@@ -256,65 +282,39 @@ internal sealed class Database
         cmd.ExecuteNonQuery();
     }
 
-    public string? GetLastCompletedFocusToday()
+    public IReadOnlyList<ExerciseCompletion> GetRecentCompletions(DateTimeOffset now, IReadOnlyList<ExerciseDefinition>? catalog = null)
     {
         using var cn = Open();
         using var cmd = cn.CreateCommand();
         cmd.CommandText = """
-        SELECT focus
-        FROM workout_sessions
-        WHERE profile_id=1
-          AND status='completed'
-          AND substr(due_at,1,10)=$date
-          AND focus <> ''
-        ORDER BY completed_at DESC
-        LIMIT 1;
+        SELECT e.id, e.session_id, e.exercise_key, e.completed_at, e.movement_pattern, e.exercise_difficulty
+        FROM workout_exercises e JOIN workout_sessions s ON s.id=e.session_id
+        WHERE s.profile_id=1 AND e.completed=1 AND e.skipped=0 AND e.completed_at IS NOT NULL;
         """;
-        cmd.Parameters.AddWithValue("$date", DateTime.Today.ToString("yyyy-MM-dd"));
-        return cmd.ExecuteScalar() as string;
-    }
-
-    public Dictionary<string, int> GetFocusCountsToday()
-    {
-        using var cn = Open();
-        using var cmd = cn.CreateCommand();
-        cmd.CommandText = """
-        SELECT focus, COUNT(*)
-        FROM workout_sessions
-        WHERE profile_id=1
-          AND status='completed'
-          AND substr(due_at,1,10)=$date
-          AND focus <> ''
-        GROUP BY focus;
-        """;
-        cmd.Parameters.AddWithValue("$date", DateTime.Today.ToString("yyyy-MM-dd"));
         using var reader = cmd.ExecuteReader();
-        var result = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var result = new List<ExerciseCompletion>();
+        var start = now.AddHours(-24);
         while (reader.Read())
-            result[reader.GetString(0)] = Convert.ToInt32(reader.GetInt64(1));
-        return result;
+        {
+            if (!DateTimeOffset.TryParse(reader.GetString(3), CultureInfo.InvariantCulture, DateTimeStyles.None, out var completed) || completed < start || completed > now) continue;
+            var key = reader.GetString(2);
+            var metadata = ResolveMetadata(key, reader.IsDBNull(4) ? null : reader.GetString(4), reader.IsDBNull(5) ? null : reader.GetInt32(5), catalog ?? ExerciseCatalog.All);
+            result.Add(new ExerciseCompletion(reader.GetInt64(0), reader.GetInt64(1), key, completed, metadata.Pattern, metadata.Difficulty));
+        }
+        return result.OrderByDescending(x => x.CompletedAt).ThenByDescending(x => x.Id).ToList();
     }
 
-    public IReadOnlyList<string> GetRecentExerciseKeysToday(int limit = 10)
+    public string? GetLastCompletedFocus(DateTimeOffset now)
     {
         using var cn = Open();
         using var cmd = cn.CreateCommand();
-        cmd.CommandText = """
-        SELECT e.exercise_key
-        FROM workout_exercises e
-        JOIN workout_sessions s ON s.id=e.session_id
-        WHERE s.profile_id=1
-          AND s.status='completed'
-          AND substr(s.due_at,1,10)=$date
-        ORDER BY e.id DESC
-        LIMIT $limit;
-        """;
-        cmd.Parameters.AddWithValue("$date", DateTime.Today.ToString("yyyy-MM-dd"));
-        cmd.Parameters.AddWithValue("$limit", limit);
+        cmd.CommandText = "SELECT id, focus, completed_at FROM workout_sessions WHERE profile_id=1 AND status='completed' AND focus <> '' AND completed_at IS NOT NULL;";
         using var reader = cmd.ExecuteReader();
-        var result = new List<string>();
-        while (reader.Read()) result.Add(reader.GetString(0));
-        return result;
+        var sessions = new List<(long Id, string Focus, DateTimeOffset Completed)>();
+        while (reader.Read())
+            if (DateTimeOffset.TryParse(reader.GetString(2), CultureInfo.InvariantCulture, DateTimeStyles.None, out var completed) && completed >= now.AddHours(-24) && completed <= now)
+                sessions.Add((reader.GetInt64(0), reader.GetString(1), completed));
+        return sessions.OrderByDescending(x => x.Completed).ThenByDescending(x => x.Id).Select(x => x.Focus).FirstOrDefault();
     }
 
     public HistoryMetrics GetMetrics(int days, DayOfWeek weekStart = DayOfWeek.Monday)
@@ -347,6 +347,50 @@ internal sealed class Database
             r.IsDBNull(3) ? 0 : Convert.ToInt32(r.GetInt64(3)),
             r.IsDBNull(4) ? 0 : r.GetDouble(4),
             r.IsDBNull(5) ? 0 : r.GetDouble(5));
+    }
+
+    public IReadOnlyDictionary<MovementPattern, int> GetPatternCounts(int days, DayOfWeek weekStart, DateTime today, IReadOnlyList<ExerciseDefinition>? catalog = null)
+    {
+        using var cn = Open();
+        using var cmd = cn.CreateCommand();
+        cmd.CommandText = """
+        SELECT e.exercise_key, e.movement_pattern, e.exercise_difficulty
+        FROM workout_exercises e JOIN workout_sessions s ON s.id=e.session_id
+        WHERE s.profile_id=1 AND e.completed=1 AND e.skipped=0 AND substr(s.due_at,1,10) BETWEEN $start AND $end;
+        """;
+        cmd.Parameters.AddWithValue("$start", HistoryStartDate(today, days, weekStart).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        cmd.Parameters.AddWithValue("$end", today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        using var reader = cmd.ExecuteReader();
+        var counts = new Dictionary<MovementPattern, int>();
+        while (reader.Read())
+        {
+            var metadata = ResolveMetadata(reader.GetString(0), reader.IsDBNull(1) ? null : reader.GetString(1), reader.IsDBNull(2) ? null : reader.GetInt32(2), catalog ?? ExerciseCatalog.All);
+            counts[metadata.Pattern] = counts.GetValueOrDefault(metadata.Pattern) + 1;
+        }
+        return counts;
+    }
+
+    public string ExportHistory(DateOnly from, DateOnly through, IReadOnlyList<ExerciseDefinition>? catalog = null)
+    {
+        catalog ??= ExerciseCatalog.All;
+        var sessions = GetSessionsInDateRange(from.ToDateTime(TimeOnly.MinValue), through.ToDateTime(TimeOnly.MinValue));
+        var report = new
+        {
+            from = from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            through = through.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            sessions = sessions.Select(s => new
+            {
+                s.Id, s.DueAt, s.StartedAt, s.CompletedAt, s.Status, s.Focus, s.SnoozeCount, s.DurationSec,
+                exercises = GetSessionExercises(s.Id, catalog).Select(e => new
+                {
+                    e.ExerciseKey,
+                    name = catalog.FirstOrDefault(x => x.Key == e.ExerciseKey)?.Name ?? e.ExerciseKey,
+                    e.Ordinal, e.SecondsPlanned, e.Completed, e.Skipped, e.StartedAt, e.CompletedAt,
+                    pattern = e.Pattern.ToString(), difficulty = (int?)e.Difficulty
+                }).ToArray()
+            }).ToArray()
+        };
+        return JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true });
     }
 
     public IReadOnlyList<DayStat> GetDailyStats(int days, DayOfWeek weekStart = DayOfWeek.Monday)
@@ -425,13 +469,13 @@ internal sealed class Database
         return ReadSessions(r);
     }
 
-    public IReadOnlyList<SessionExerciseSummary> GetSessionExercises(long sessionId)
+    public IReadOnlyList<SessionExerciseSummary> GetSessionExercises(long sessionId, IReadOnlyList<ExerciseDefinition>? catalog = null)
     {
         using var cn = Open();
         using var cmd = cn.CreateCommand();
         cmd.CommandText = """
         SELECT e.exercise_key, e.ordinal, e.seconds_planned, e.completed, e.skipped,
-               e.started_at, e.completed_at
+               e.started_at, e.completed_at, e.movement_pattern, e.exercise_difficulty
         FROM workout_exercises e
         JOIN workout_sessions s ON s.id=e.session_id
         WHERE s.profile_id=1 AND e.session_id=$session
@@ -441,12 +485,25 @@ internal sealed class Database
         using var r = cmd.ExecuteReader();
         var list = new List<SessionExerciseSummary>();
         while (r.Read())
+        {
+            var metadata = ResolveMetadata(r.GetString(0), r.IsDBNull(7) ? null : r.GetString(7), r.IsDBNull(8) ? null : r.GetInt32(8), catalog ?? ExerciseCatalog.All);
             list.Add(new SessionExerciseSummary(
                 r.GetString(0), r.GetInt32(1), r.GetInt32(2),
                 r.GetInt64(3) != 0, r.GetInt64(4) != 0,
                 r.IsDBNull(5) ? null : Parse(r.GetString(5)).LocalDateTime,
-                r.IsDBNull(6) ? null : Parse(r.GetString(6)).LocalDateTime));
+                r.IsDBNull(6) ? null : Parse(r.GetString(6)).LocalDateTime, metadata.Pattern, metadata.Difficulty));
+        }
         return list;
+    }
+
+    internal static (MovementPattern Pattern, Difficulty? Difficulty) ResolveMetadata(string key, string? patternText, int? difficultyValue, IReadOnlyList<ExerciseDefinition> catalog)
+    {
+        var exercise = catalog.FirstOrDefault(x => x.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
+        var pattern = Enum.TryParse<MovementPattern>(patternText, false, out var parsed) && Enum.IsDefined(parsed) && parsed != MovementPattern.Unknown && patternText == parsed.ToString()
+            ? parsed : exercise?.Pattern ?? MovementPattern.Unknown;
+        var difficulty = difficultyValue.HasValue && Enum.IsDefined(typeof(Difficulty), difficultyValue.Value)
+            ? (Difficulty?)difficultyValue.Value : exercise?.Difficulty;
+        return (pattern, difficulty);
     }
 
     public int GetIntSetting(string key, int fallback)

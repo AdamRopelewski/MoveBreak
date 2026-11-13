@@ -26,3 +26,8 @@
 ## Odtworzenie archiwalnego GIF-a
 
 `scripts/fetch-exercise-media.ps1` pobiera tylko wpisy z adresem Workout Guide. Skrypt nie odtwarza nowych GIF-ów z klatek PNG. `scripts/publish.ps1` sprawdza SHA-256 aktywnych GIF-ów.
+# Dodatkowe ćwiczenia bez animacji
+
+- Bird dog: [ACE](https://www.acefitness.org/resources/everyone/exercise-library/14/bird-dog/).
+- Rotacja tułowia i unoszenie kolan na krześle: [NHS](https://www.nhs.uk/live-well/exercise/sitting-exercises/).
+- Rozciąganie przodu biodra: [Kent Community Health NHS](https://www.kentcht.nhs.uk/leaflet/stretching-exercises/).

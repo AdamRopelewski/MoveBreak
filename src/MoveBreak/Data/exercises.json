@@ -12,7 +12,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "march_in_place.gif",
-    "mediaSha256": "4add6c137ae8c95c61d650b07500b25a80883a01bc18194fdb24686fb355cfac"
+    "mediaSha256": "4add6c137ae8c95c61d650b07500b25a80883a01bc18194fdb24686fb355cfac",
+    "pattern": "Locomotion"
   },
   {
     "key": "side_steps",
@@ -27,7 +28,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "side_steps.gif",
-    "mediaSha256": "aaba4462bc2f6d42c5ad7939d2bd5fc4985429f7c8d368fa91e80730802c9231"
+    "mediaSha256": "aaba4462bc2f6d42c5ad7939d2bd5fc4985429f7c8d368fa91e80730802c9231",
+    "pattern": "Locomotion"
   },
   {
     "key": "calf_raise",
@@ -42,7 +44,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "calf_raise.gif",
-    "mediaSha256": "dc11609443f17bc536326b60cf9ae1198edd560162eecfbd44ac188cd155e537"
+    "mediaSha256": "dc11609443f17bc536326b60cf9ae1198edd560162eecfbd44ac188cd155e537",
+    "pattern": "CalfRaise"
   },
   {
     "key": "sit_to_stand",
@@ -57,7 +60,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "sit_to_stand.gif",
-    "mediaSha256": "ea1c9cebe7f1b528604674b796511965d267a6a0158fe45e1664aaa9841676c1"
+    "mediaSha256": "ea1c9cebe7f1b528604674b796511965d267a6a0158fe45e1664aaa9841676c1",
+    "pattern": "Squat"
   },
   {
     "key": "wall_pushup",
@@ -73,7 +77,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "wall_pushup.gif",
-    "mediaSha256": "a16aa672bdf49ea4c29e4dec3a5054c02a3d8ba35913321706f10d925396ee9d"
+    "mediaSha256": "a16aa672bdf49ea4c29e4dec3a5054c02a3d8ba35913321706f10d925396ee9d",
+    "pattern": "Push"
   },
   {
     "key": "shoulder_blade_squeeze",
@@ -88,7 +93,8 @@
     "isPosture": true,
     "enabled": true,
     "mediaFile": "shoulder_blade_squeeze.gif",
-    "mediaSha256": "478a840384abe73601d88014502d10a4a52bbb4ea650f442feac8c49472be860"
+    "mediaSha256": "478a840384abe73601d88014502d10a4a52bbb4ea650f442feac8c49472be860",
+    "pattern": "Scapular"
   },
   {
     "key": "wall_slides",
@@ -104,7 +110,9 @@
     "isPosture": true,
     "enabled": true,
     "mediaFile": "wall_slides.gif",
-    "mediaSha256": "027fcd8ff3a78d762fa2b15a021b7b255775174eb86203bac1bb3036847fd362"
+    "mediaSha256": "027fcd8ff3a78d762fa2b15a021b7b255775174eb86203bac1bb3036847fd362",
+    "pattern": "Mobility",
+    "mobilityRegion": "Shoulder"
   },
   {
     "key": "hip_hinge",
@@ -119,7 +127,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "hip_hinge.gif",
-    "mediaSha256": "6c09bb27819eaa4386700b6745791c3c42008d96a12ecb26261a50ae0a993035"
+    "mediaSha256": "6c09bb27819eaa4386700b6745791c3c42008d96a12ecb26261a50ae0a993035",
+    "pattern": "Hinge"
   },
   {
     "key": "bodyweight_squat",
@@ -134,7 +143,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "bodyweight_squat.gif",
-    "mediaSha256": "eaf057385aeb6ee860437dd9a20955de6464f4e9d05119767685692d05c2ae72"
+    "mediaSha256": "eaf057385aeb6ee860437dd9a20955de6464f4e9d05119767685692d05c2ae72",
+    "pattern": "Squat"
   },
   {
     "key": "reverse_lunge",
@@ -149,7 +159,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "reverse_lunge.gif",
-    "mediaSha256": "f75a5f54318512b7f5214430b1996fa1598f8fd15cde9061995ed79c22f981ff"
+    "mediaSha256": "f75a5f54318512b7f5214430b1996fa1598f8fd15cde9061995ed79c22f981ff",
+    "pattern": "Lunge"
   },
   {
     "key": "desk_pushup",
@@ -164,7 +175,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "desk_pushup.gif",
-    "mediaSha256": "a1d276babb68561c392ae74d66099699d6f5805bdfdba8c1b13516eacbbe2cae"
+    "mediaSha256": "a1d276babb68561c392ae74d66099699d6f5805bdfdba8c1b13516eacbbe2cae",
+    "pattern": "Push"
   },
   {
     "key": "desk_plank",
@@ -179,7 +191,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "desk_plank.gif",
-    "mediaSha256": "a05ecaafff694511064b640ae665803dc7eed11ae8ff597ed680b02ea1febbdd"
+    "mediaSha256": "a05ecaafff694511064b640ae665803dc7eed11ae8ff597ed680b02ea1febbdd",
+    "pattern": "Core"
   },
   {
     "key": "standing_knee_drive",
@@ -194,7 +207,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "standing_knee_drive.gif",
-    "mediaSha256": "5f1a20b4ebaf5dc8ef2cfafb4f4740defcfe4c35f61c31ab13b7002cecd7ff6b"
+    "mediaSha256": "5f1a20b4ebaf5dc8ef2cfafb4f4740defcfe4c35f61c31ab13b7002cecd7ff6b",
+    "pattern": "Core"
   },
   {
     "key": "wall_sit",
@@ -210,7 +224,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "wall_sit.gif",
-    "mediaSha256": "d1ed2853d0859d06d68f3b780873641b912bddf57219510e71ea56d46347ea07"
+    "mediaSha256": "d1ed2853d0859d06d68f3b780873641b912bddf57219510e71ea56d46347ea07",
+    "pattern": "Squat"
   },
   {
     "key": "good_morning",
@@ -225,7 +240,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "good_morning.gif",
-    "mediaSha256": "51c1f7362c378adbd300801c7bb980e691b27f97032fd7d9d12f467a406f3e4a"
+    "mediaSha256": "51c1f7362c378adbd300801c7bb980e691b27f97032fd7d9d12f467a406f3e4a",
+    "pattern": "Hinge"
   },
   {
     "key": "squat_calf_raise",
@@ -240,7 +256,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "squat_calf_raise.gif",
-    "mediaSha256": "990745767c616a4eebfaa252fdd44dc4501f9c7b6ce115e5675d2fb6c410e008"
+    "mediaSha256": "990745767c616a4eebfaa252fdd44dc4501f9c7b6ce115e5675d2fb6c410e008",
+    "pattern": "Squat"
   },
   {
     "key": "split_squat",
@@ -255,7 +272,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "split_squat.gif",
-    "mediaSha256": "8d8ae61c44df9832359a3eb606a1e1c70d2b506631a4a8be9fa37dac46b74322"
+    "mediaSha256": "8d8ae61c44df9832359a3eb606a1e1c70d2b506631a4a8be9fa37dac46b74322",
+    "pattern": "Lunge"
   },
   {
     "key": "pushup",
@@ -270,7 +288,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "pushup.gif",
-    "mediaSha256": "0c66ceedd06e20efa3dc9d1fffcc31b8ab26b8981b7acdb6a96a3586ac271569"
+    "mediaSha256": "0c66ceedd06e20efa3dc9d1fffcc31b8ab26b8981b7acdb6a96a3586ac271569",
+    "pattern": "Push"
   },
   {
     "key": "pike_pushup",
@@ -285,7 +304,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "pike_pushup.gif",
-    "mediaSha256": "07b5cd56954d22a1b2bde0dda2bf96a91532ab5f61cac66e64e6d09c5cb05fa4"
+    "mediaSha256": "07b5cd56954d22a1b2bde0dda2bf96a91532ab5f61cac66e64e6d09c5cb05fa4",
+    "pattern": "Push"
   },
   {
     "key": "plank",
@@ -300,7 +320,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "plank.gif",
-    "mediaSha256": "9cf0db6aeac7a674df95efc6ee3aff51970ce9cd748667cf19fe14635117a720"
+    "mediaSha256": "9cf0db6aeac7a674df95efc6ee3aff51970ce9cd748667cf19fe14635117a720",
+    "pattern": "Core"
   },
   {
     "key": "mountain_climber",
@@ -315,7 +336,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "mountain_climber.gif",
-    "mediaSha256": "1bb84b5e90f9104d1990462f0e3b5087316f312b3e961abe58cc0d0f6812f50f"
+    "mediaSha256": "1bb84b5e90f9104d1990462f0e3b5087316f312b3e961abe58cc0d0f6812f50f",
+    "pattern": "Core"
   },
   {
     "key": "high_knees_low_impact",
@@ -330,7 +352,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "high_knees_low_impact.gif",
-    "mediaSha256": "b64732e85adb1f538ce34a77550eca9eca9683e6450dc8dbc339dc8d4f2f189d"
+    "mediaSha256": "b64732e85adb1f538ce34a77550eca9eca9683e6450dc8dbc339dc8d4f2f189d",
+    "pattern": "Locomotion"
   },
   {
     "key": "walking_lunge",
@@ -345,7 +368,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "walking_lunge.gif",
-    "mediaSha256": "a6f453e6e74c96a06616ab7e75c4271f3a652ff2b24d8fb66c7fb1e50ab16442"
+    "mediaSha256": "a6f453e6e74c96a06616ab7e75c4271f3a652ff2b24d8fb66c7fb1e50ab16442",
+    "pattern": "Lunge"
   },
   {
     "key": "squat_knee_drive",
@@ -360,7 +384,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "squat_knee_drive.gif",
-    "mediaSha256": "3c908774f1792f771081a600a01a6ad47ec782c3a40f8d5fbe3e316892b8a91a"
+    "mediaSha256": "3c908774f1792f771081a600a01a6ad47ec782c3a40f8d5fbe3e316892b8a91a",
+    "pattern": "Squat"
   },
   {
     "key": "step_back",
@@ -375,7 +400,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "step_back.gif",
-    "mediaSha256": "cd1299e4af5ebc55730f0bcf311b2a6b74dee9a20085f1cd1994d23c40593aa4"
+    "mediaSha256": "cd1299e4af5ebc55730f0bcf311b2a6b74dee9a20085f1cd1994d23c40593aa4",
+    "pattern": "Locomotion"
   },
   {
     "key": "forward_lunge",
@@ -390,7 +416,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "forward_lunge.gif",
-    "mediaSha256": "847fa5b8edc64d592111f8a828abb96ac492147a4a172779133dda056bbce0ae"
+    "mediaSha256": "847fa5b8edc64d592111f8a828abb96ac492147a4a172779133dda056bbce0ae",
+    "pattern": "Lunge"
   },
   {
     "key": "lateral_lunge",
@@ -405,7 +432,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "lateral_lunge.gif",
-    "mediaSha256": "2094734be2a2d4e0a8a317e7bc555c1b6402861d3c8663c79560aa98f134ecea"
+    "mediaSha256": "2094734be2a2d4e0a8a317e7bc555c1b6402861d3c8663c79560aa98f134ecea",
+    "pattern": "Lunge"
   },
   {
     "key": "single_leg_calf_raise",
@@ -420,7 +448,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "single_leg_calf_raise.gif",
-    "mediaSha256": "b1180c6be16fe32abeec9b9786d5523500cd7d2c643b0d8c466b3c4b2cc7730d"
+    "mediaSha256": "b1180c6be16fe32abeec9b9786d5523500cd7d2c643b0d8c466b3c4b2cc7730d",
+    "pattern": "CalfRaise"
   },
   {
     "key": "scapular_pushup",
@@ -435,7 +464,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "scapular_pushup.gif",
-    "mediaSha256": "620c59dafc590ef037ef48194677003ec2407d4210a35a58ede46d171cce594e"
+    "mediaSha256": "620c59dafc590ef037ef48194677003ec2407d4210a35a58ede46d171cce594e",
+    "pattern": "Push"
   },
   {
     "key": "plank_shoulder_tap",
@@ -450,7 +480,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "plank_shoulder_tap.gif",
-    "mediaSha256": "b00f83e55ed54ea7f1ee0d66b6201c441c2377946169e67294d578b2dd250268"
+    "mediaSha256": "b00f83e55ed54ea7f1ee0d66b6201c441c2377946169e67294d578b2dd250268",
+    "pattern": "Core"
   },
   {
     "key": "arm_circles",
@@ -465,7 +496,8 @@
     "isPosture": false,
     "enabled": true,
     "mediaFile": "arm_circles.gif",
-    "mediaSha256": "649922dfc7e600af45e8abd8677dbedeba2ab10bf36422f8ccb60c967f34e592"
+    "mediaSha256": "649922dfc7e600af45e8abd8677dbedeba2ab10bf36422f8ccb60c967f34e592",
+    "pattern": "ArmMovement"
   },
   {
     "key": "shoulder_stretch",
@@ -480,6 +512,70 @@
     "isCirculation": false,
     "isPosture": true,
     "enabled": true,
-    "mediaSha256": "b7e22cadbce949b92a74e6810f90cd7f2244b73783dea91c2a1e2989aa06019b"
+    "mediaSha256": "b7e22cadbce949b92a74e6810f90cd7f2244b73783dea91c2a1e2989aa06019b",
+    "pattern": "Mobility",
+    "mobilityRegion": "Shoulder"
+  },
+  {
+    "key": "bird_dog",
+    "name": "Bird dog",
+    "focus": "Posterior",
+    "difficulty": "Medium",
+    "pattern": "Core",
+    "suggested": "Zmieniaj strony przez 60 s",
+    "instruction": "Oprzyj dłonie i kolana na podłodze. Unieś przeciwną rękę i nogę, utrzymując tułów i biodra nieruchomo. Opuść je i zmień strony.",
+    "techniqueSourceUrl": "https://www.acefitness.org/resources/everyone/exercise-library/14/bird-dog/",
+    "requiresFloor": true,
+    "requiresWall": false,
+    "isCirculation": false,
+    "isPosture": false,
+    "enabled": true
+  },
+  {
+    "key": "seated_thoracic_rotation",
+    "name": "Rotacja tułowia na krześle",
+    "focus": "Posture",
+    "difficulty": "Easy",
+    "pattern": "Mobility",
+    "suggested": "Zmieniaj strony przez 60 s",
+    "instruction": "Usiądź na krześle bez kółek, stopy oprzyj na podłodze. Skrzyżuj ręce na klatce piersiowej. Obracaj tułów w obie strony, pozostawiając biodra w miejscu.",
+    "techniqueSourceUrl": "https://www.nhs.uk/live-well/exercise/sitting-exercises/",
+    "requiresFloor": false,
+    "requiresWall": false,
+    "isCirculation": false,
+    "isPosture": true,
+    "enabled": true,
+    "mobilityRegion": "Thoracic"
+  },
+  {
+    "key": "seated_hip_march",
+    "name": "Unoszenie kolan na krześle",
+    "focus": "Core",
+    "difficulty": "Easy",
+    "pattern": "Core",
+    "suggested": "Unoś kolana naprzemiennie przez 60 s",
+    "instruction": "Usiądź prosto na krześle bez kółek i chwyć jego boki. Unoś kolejno zgięte kolana, za każdym razem opuszczając stopę na podłogę.",
+    "techniqueSourceUrl": "https://www.nhs.uk/live-well/exercise/sitting-exercises/",
+    "requiresFloor": false,
+    "requiresWall": false,
+    "isCirculation": false,
+    "isPosture": false,
+    "enabled": true
+  },
+  {
+    "key": "kneeling_hip_flexor_stretch",
+    "name": "Rozciąganie przodu biodra w klęku",
+    "focus": "Posture",
+    "difficulty": "Easy",
+    "pattern": "Mobility",
+    "suggested": "Zmień stronę w połowie minuty",
+    "instruction": "Przejdź do klęku wykrocznego. Przesuń biodra do przodu, aż poczujesz rozciąganie z przodu biodra nogi klęczącej. Utrzymaj pozycję i zmień stronę.",
+    "techniqueSourceUrl": "https://www.kentcht.nhs.uk/leaflet/stretching-exercises/",
+    "requiresFloor": true,
+    "requiresWall": false,
+    "isCirculation": false,
+    "isPosture": true,
+    "enabled": true,
+    "mobilityRegion": "Hip"
   }
 ]

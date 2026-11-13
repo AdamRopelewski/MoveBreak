@@ -6,6 +6,11 @@ using MoveBreak.Services;
 
 var errors = new List<string>();
 HistorySmoke.Run(errors);
+RecentHistorySmoke.Run(errors);
+SchedulerSmoke.Run(errors);
+PatternStatsSmoke.Run(errors);
+FlowSmoke.Run(errors);
+CatalogSmoke.Run(errors);
 var catalogPath = Path.Combine(AppContext.BaseDirectory, "Data", "exercises.json");
 IReadOnlyList<ExerciseDefinition> all;
 try { all = ExerciseCatalog.Load(catalogPath, errors); }

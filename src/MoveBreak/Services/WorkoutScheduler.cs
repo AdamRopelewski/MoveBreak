@@ -1,4 +1,3 @@
-
 using MoveBreak.Models;
 
 namespace MoveBreak.Services;
@@ -6,112 +5,78 @@ namespace MoveBreak.Services;
 internal sealed class WorkoutScheduler
 {
     private readonly Database _db;
-    private static readonly string[] FocusOrder = ["Legs", "Push", "Core", "Posterior", "Posture"];
-
     public WorkoutScheduler(Database db) => _db = db;
 
-    public WorkoutPlan Build(AppSettings settings)
+    public WorkoutPlan Build(AppSettings settings) => Build(settings, DateTimeOffset.Now);
+
+    public WorkoutPlan Build(AppSettings settings, DateTimeOffset now) =>
+        Build(settings, ExerciseCatalog.All, _db.GetRecentCompletions(now), _db.GetLastCompletedFocus(now), now);
+
+    internal static WorkoutPlan Build(AppSettings settings, IReadOnlyList<ExerciseDefinition> catalog,
+        IReadOnlyList<ExerciseCompletion> history, string? lastFocus, DateTimeOffset now)
     {
-        var maxDifficulty = settings.MaxDifficulty;
-        var pool = ExerciseCatalog.All
-            .Where(x => x.Difficulty <= maxDifficulty)
-            .Where(x => settings.AllowFloorExercises || !x.RequiresFloor)
-            .Where(x => settings.AllowWallExercises || !x.RequiresWall)
-            .ToList();
+        var pool = catalog.Where(x => x.Difficulty <= settings.MaxDifficulty &&
+                (settings.AllowFloorExercises || !x.RequiresFloor) && (settings.AllowWallExercises || !x.RequiresWall))
+            .OrderBy(x => x.Key, StringComparer.Ordinal)
+            .DistinctBy(x => x.Key, StringComparer.OrdinalIgnoreCase).ToList();
         if (pool.Count == 0)
             throw new InvalidOperationException("Brak ćwiczeń dla wybranej trudności i ustawień podłogi lub ściany. Zmień ustawienia sesji.");
+        var count = Math.Min(Math.Clamp(settings.WorkoutMinutes, AppSettings.MinWorkoutMinutes, AppSettings.MaxWorkoutMinutes), pool.Count);
+        var recent = history.Where(x => x.CompletedAt >= now.AddHours(-24) && x.CompletedAt <= now).ToList();
+        var patternWeight = recent.Where(x => x.Pattern != MovementPattern.Unknown).GroupBy(x => x.Pattern)
+            .ToDictionary(x => x.Key, x => x.Sum(y => (int?)y.Difficulty ?? 1));
+        var keyHistory = recent.GroupBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(x => x.Key, x => (Weight: x.Sum(y => (int?)y.Difficulty ?? 1), Last: x.Max(y => y.CompletedAt)), StringComparer.OrdinalIgnoreCase);
+        var chosen = new List<ExerciseDefinition>();
+        ExerciseDefinition? reserved = null;
+        ExerciseDefinition? firstMain = null;
 
-        var lastFocus = _db.GetLastCompletedFocusToday();
-        var counts = _db.GetFocusCountsToday();
-        var recent = _db.GetRecentExerciseKeysToday(12).ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-        var possibleFocuses = FocusOrder
-            .Where(f => pool.Any(x => x.Focus == f && !x.IsCirculation))
-            .ToList();
-
-        var focus = possibleFocuses
-            .Where(f => !string.Equals(f, lastFocus, StringComparison.OrdinalIgnoreCase))
-            .OrderBy(f => counts.TryGetValue(f, out var n) ? n : 0)
-            .ThenBy(f => Array.IndexOf(FocusOrder, f))
-            .FirstOrDefault()
-            ?? possibleFocuses.FirstOrDefault()
-            ?? "Posture";
-
-        var result = new List<WorkoutStep>();
-        var stepCount = Math.Clamp(settings.WorkoutMinutes, AppSettings.MinWorkoutMinutes, AppSettings.MaxWorkoutMinutes);
-
-        AddBest(result,
-            pool.Where(x => x.IsCirculation),
-            recent,
-            AppSettings.ExerciseSeconds);
-
-        var focusCandidates = pool
-            .Where(x => x.Focus == focus && !x.IsCirculation)
-            .OrderBy(x => recent.Contains(x.Key))
+        ExerciseDefinition? Best(IEnumerable<ExerciseDefinition> candidates) => candidates
+            .OrderBy(x => chosen.Count(y => y.Pattern == x.Pattern) + (reserved?.Pattern == x.Pattern ? 1 : 0))
+            .ThenBy(x => patternWeight.GetValueOrDefault(x.Pattern))
+            .ThenBy(x => keyHistory.TryGetValue(x.Key, out var h) ? h.Weight : 0)
+            .ThenBy(x => keyHistory.TryGetValue(x.Key, out var h) ? (DateTimeOffset?)h.Last : null)
             .ThenBy(x => x.Difficulty)
-            .ThenBy(x => x.Key)
-            .ToList();
+            .ThenBy(x => x.Key, StringComparer.Ordinal).FirstOrDefault();
+        IEnumerable<ExerciseDefinition> Remaining() => pool.Where(x => chosen.All(y => !string.Equals(x.Key, y.Key, StringComparison.OrdinalIgnoreCase)) &&
+            (reserved is null || !string.Equals(x.Key, reserved.Key, StringComparison.OrdinalIgnoreCase)));
 
-        foreach (var exercise in focusCandidates)
+        var warmup = Best(pool.Where(x => x.IsCirculation && x.Difficulty == Difficulty.Easy))
+            ?? Best(pool.Where(x => x.Difficulty == Difficulty.Easy)) ?? Best(pool)!;
+        chosen.Add(warmup);
+        if (count >= 3 && pool.Count - 1 >= 2)
         {
-            if (result.Count >= Math.Max(2, stepCount - 1)) break;
-            if (result.Any(x => x.Exercise.Key == exercise.Key)) continue;
-            result.Add(new WorkoutStep(exercise, AppSettings.ExerciseSeconds));
-        }
-
-        if (result.Count < stepCount - 1)
-        {
-            var complementary = pool
-                .Where(x => !x.IsCirculation && x.Focus != focus)
-                .OrderBy(x => counts.TryGetValue(x.Focus, out var n) ? n : 0)
-                .ThenBy(x => recent.Contains(x.Key))
-                .ThenBy(x => x.Difficulty);
-
-            foreach (var exercise in complementary)
+            var finishers = Remaining().Where(x => x.IsPosture || x.IsCirculation).ToList();
+            if (finishers.Count > 0)
             {
-                if (result.Count >= stepCount - 1) break;
-                if (result.Any(x => x.Exercise.Key == exercise.Key)) continue;
-                result.Add(new WorkoutStep(exercise, AppSettings.ExerciseSeconds));
+                var min = finishers.Min(x => x.Difficulty);
+                reserved = Best(finishers.Where(x => x.Difficulty == min));
             }
         }
-
-        var finisherPool = focus == "Posture"
-            ? pool.Where(x => x.IsCirculation)
-            : pool.Where(x => x.IsPosture || x.IsCirculation);
-
-        AddBest(result, finisherPool, recent, AppSettings.ExerciseSeconds);
-
-        while (result.Count > stepCount)
-            result.RemoveAt(result.Count - 2);
-
-        while (result.Count < stepCount)
+        var mainTarget = count >= 3 ? count - 1 : count;
+        while (chosen.Count < mainTarget)
         {
-            var fallback = pool
-                .Where(x => result.All(r => r.Exercise.Key != x.Key))
-                .OrderBy(x => recent.Contains(x.Key))
-                .ThenBy(x => x.Difficulty)
-                .FirstOrDefault();
-            if (fallback is null) break;
-            result.Insert(Math.Max(1, result.Count - 1), new WorkoutStep(fallback, AppSettings.ExerciseSeconds));
+            var candidates = Remaining().Where(x => !x.IsCirculation && x.Pattern != MovementPattern.Mobility).ToList();
+            if (firstMain is null && candidates.Any(x => !string.Equals(x.Focus, lastFocus, StringComparison.OrdinalIgnoreCase)))
+                candidates = candidates.Where(x => !string.Equals(x.Focus, lastFocus, StringComparison.OrdinalIgnoreCase)).ToList();
+            var next = Best(candidates);
+            if (next is not null) firstMain ??= next;
+            next ??= Best(Remaining());
+            if (next is null) break;
+            chosen.Add(next);
         }
-
-        return new WorkoutPlan(focus, result);
-    }
-
-    private static void AddBest(
-        List<WorkoutStep> result,
-        IEnumerable<ExerciseDefinition> source,
-        HashSet<string> recent,
-        int seconds)
-    {
-        var best = source
-            .Where(x => result.All(r => r.Exercise.Key != x.Key))
-            .OrderBy(x => recent.Contains(x.Key))
-            .ThenBy(x => x.Difficulty)
-            .ThenBy(x => x.Key)
-            .FirstOrDefault();
-
-        if (best is not null)
-            result.Add(new WorkoutStep(best, seconds));
+        if (chosen.Count < count)
+        {
+            var finish = reserved ?? Best(Remaining());
+            if (finish is not null) chosen.Add(finish);
+        }
+        while (chosen.Count < count)
+        {
+            var next = Best(Remaining());
+            if (next is null) break;
+            chosen.Add(next);
+        }
+        var focus = firstMain?.Focus ?? chosen.FirstOrDefault(x => !x.IsCirculation)?.Focus ?? "Circulation";
+        return new WorkoutPlan(focus, chosen.Select(x => new WorkoutStep(x, AppSettings.ExerciseSeconds)).ToList());
     }
 }

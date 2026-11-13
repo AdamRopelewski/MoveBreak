@@ -1,5 +1,8 @@
 namespace MoveBreak.Models;
 
+internal enum MovementPattern { Unknown, Locomotion, CalfRaise, Squat, Lunge, Hinge, Push, Pull, Core, Scapular, Mobility, ArmMovement }
+internal enum MobilityRegion { None, Shoulder, Thoracic, Hip }
+
 internal enum Difficulty
 {
     Easy = 1,
@@ -23,7 +26,9 @@ internal sealed record ExerciseDefinition(
     bool IsCirculation = false,
     bool IsPosture = false,
     string? MediaSha256 = null,
-    bool RequiresWall = false);
+    bool RequiresWall = false,
+    MovementPattern Pattern = MovementPattern.Unknown,
+    MobilityRegion MobilityRegion = MobilityRegion.None);
 
 internal sealed record WorkoutStep(ExerciseDefinition Exercise, int Seconds);
 
@@ -31,6 +36,8 @@ internal sealed record WorkoutPlan(string Focus, IReadOnlyList<WorkoutStep> Step
 {
     public int TotalSeconds => Steps.Sum(x => x.Seconds);
 }
+
+internal sealed record ExerciseCompletion(long Id, long SessionId, string Key, DateTimeOffset CompletedAt, MovementPattern Pattern, Difficulty? Difficulty);
 
 internal sealed record DayStat(DateTime Day, int Planned, int Completed, int Snoozes, double MovementMinutes);
 
@@ -56,4 +63,6 @@ internal sealed record SessionExerciseSummary(
     bool Completed,
     bool Skipped,
     DateTime? StartedAt,
-    DateTime? CompletedAt);
+    DateTime? CompletedAt,
+    MovementPattern Pattern = MovementPattern.Unknown,
+    Difficulty? Difficulty = null);

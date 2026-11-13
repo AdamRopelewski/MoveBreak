@@ -8,6 +8,7 @@ internal sealed class AppSettings
     public const int MinSnoozeMinutes = 5, MaxSnoozeMinutes = 30;
     public const int MinMaxSnoozes = 0, MaxMaxSnoozes = 2;
     public const int MinReadySeconds = 15, MaxReadySeconds = 180;
+    public const int MinTransitionSeconds = 5, MaxTransitionSeconds = 60;
     public const int MinWorkoutMinutes = 3, MaxWorkoutMinutes = 6;
     public const int ExerciseSeconds = 60;
     public const int MinMasterVolume = 0, MaxMasterVolume = 100;
@@ -15,6 +16,8 @@ internal sealed class AppSettings
     public int SnoozeMinutes { get; set; } = 10;
     public int MaxSnoozes { get; set; } = 2;
     public int ReadySeconds { get; set; } = 60;
+    public int TransitionSeconds { get; set; } = 15;
+    public int ReadyPhaseSeconds(bool nextExercise) => nextExercise ? TransitionSeconds : ReadySeconds;
     public int WorkoutMinutes { get; set; } = 4;
     public Difficulty MaxDifficulty { get; set; } = Difficulty.Medium;
     public int MasterVolume { get; set; } = 70;
@@ -32,6 +35,7 @@ internal sealed class AppSettings
         s.SnoozeMinutes = Math.Clamp(db.GetIntSetting("snooze_minutes", s.SnoozeMinutes), MinSnoozeMinutes, MaxSnoozeMinutes);
         s.MaxSnoozes = Math.Clamp(db.GetIntSetting("max_snoozes", s.MaxSnoozes), MinMaxSnoozes, MaxMaxSnoozes);
         s.ReadySeconds = Math.Clamp(db.GetIntSetting("ready_seconds", s.ReadySeconds), MinReadySeconds, MaxReadySeconds);
+        s.TransitionSeconds = Math.Clamp(db.GetIntSetting("transition_seconds", s.TransitionSeconds), MinTransitionSeconds, MaxTransitionSeconds);
         s.WorkoutMinutes = Math.Clamp(db.GetIntSetting("workout_minutes", s.WorkoutMinutes), MinWorkoutMinutes, MaxWorkoutMinutes);
         s.MaxDifficulty = (Difficulty)Math.Clamp(db.GetIntSetting("max_difficulty", (int)s.MaxDifficulty), (int)Difficulty.Easy, (int)Difficulty.Hard);
         s.MasterVolume = Math.Clamp(db.GetIntSetting("master_volume", s.MasterVolume), MinMasterVolume, MaxMasterVolume);
@@ -50,6 +54,7 @@ internal sealed class AppSettings
         db.SetSetting("snooze_minutes", SnoozeMinutes.ToString());
         db.SetSetting("max_snoozes", MaxSnoozes.ToString());
         db.SetSetting("ready_seconds", ReadySeconds.ToString());
+        db.SetSetting("transition_seconds", TransitionSeconds.ToString());
         db.SetSetting("workout_minutes", WorkoutMinutes.ToString());
         db.SetSetting("max_difficulty", ((int)MaxDifficulty).ToString());
         db.SetSetting("master_volume", MasterVolume.ToString());

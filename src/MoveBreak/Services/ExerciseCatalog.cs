@@ -11,7 +11,7 @@ internal static class ExerciseCatalog
 
     public static IReadOnlyList<ExerciseDefinition> All => Catalog.Value;
 
-    public static IReadOnlyList<ExerciseDefinition> Load(string path, IList<string>? errors = null)
+    public static IReadOnlyList<ExerciseDefinition> Load(string path, IList<string>? errors = null, bool logErrors = true)
     {
         try
         {
@@ -34,6 +34,12 @@ internal static class ExerciseCatalog
                     var difficultyText = RequiredString(item, "difficulty");
                     if (!Enum.TryParse<Difficulty>(difficultyText, false, out var difficulty) || !Enum.IsDefined(difficulty))
                         throw new InvalidDataException($"Invalid difficulty '{difficultyText}'.");
+                    var patternText = RequiredString(item, "pattern");
+                    if (!Enum.TryParse<MovementPattern>(patternText, false, out var pattern) || !Enum.IsDefined(pattern) || pattern == MovementPattern.Unknown || patternText != pattern.ToString())
+                        throw new InvalidDataException($"Invalid pattern '{patternText}'.");
+                    var regionText = OptionalString(item, "mobilityRegion") ?? "None";
+                    if (!Enum.TryParse<MobilityRegion>(regionText, false, out var region) || !Enum.IsDefined(region) || regionText != region.ToString() || (pattern == MovementPattern.Mobility) != (region != MobilityRegion.None))
+                        throw new InvalidDataException($"Invalid mobilityRegion '{regionText}'.");
                     var enabled = OptionalBool(item, "enabled", true);
                     var mediaFile = OptionalString(item, "mediaFile");
                     if (mediaFile is not null)
@@ -64,19 +70,19 @@ internal static class ExerciseCatalog
                         var mediaPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Exercises", mediaFile);
                         if (!File.Exists(mediaPath))
                         {
-                            ErrorLog.Write(new FileNotFoundException("Exercise GIF is missing; using no visualization.", mediaPath));
+                            if (logErrors) ErrorLog.Write(new FileNotFoundException("Exercise GIF is missing; using no visualization.", mediaPath));
                             mediaFile = null;
                         }
                     }
                     result.Add(new ExerciseDefinition(key, name, focus, difficulty, suggested, instruction,
                         mediaFile ?? "", mediaSource ?? "", mediaAuthor ?? "", mediaLicense ?? "", techniqueSource,
-                        requiresFloor, isCirculation, isPosture, sha, requiresWall));
+                        requiresFloor, isCirculation, isPosture, sha, requiresWall, pattern, region));
                 }
                 catch (Exception ex)
                 {
                     var message = $"{path}: entry {index}: {ex.Message}";
                     errors?.Add(message);
-                    ErrorLog.Write(new InvalidDataException(message, ex));
+                    if (logErrors) ErrorLog.Write(new InvalidDataException(message, ex));
                 }
             }
 
@@ -85,7 +91,7 @@ internal static class ExerciseCatalog
         }
         catch (Exception ex) when (ex is IOException or JsonException or InvalidDataException or UnauthorizedAccessException)
         {
-            ErrorLog.Write(ex);
+            if (logErrors) ErrorLog.Write(ex);
             throw new InvalidDataException($"Nie można wczytać katalogu ćwiczeń: {path}. Sprawdź plik i log MoveBreak.", ex);
         }
     }

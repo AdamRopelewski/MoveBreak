@@ -15,11 +15,11 @@ Użytkownik może:
 - zminimalizować program do traya.
 
 ### GetReady
-Domyślnie 60 sekund.
+Przed sesją domyślnie 60 sekund (15–180 s). Między ćwiczeniami domyślnie 15 sekund (5–60 s).
 
 Dostępne:
 - `Zacznij teraz` — pomija resztę timera,
-- `+10 min` — wraca do Work, maksymalnie dwa razy domyślnie,
+- `+10 min` — wraca do Work po przypomnieniu z terminu, maksymalnie dwa razy domyślnie,
 - `Pomiń sesję` — zapisuje przerwę jako pominiętą.
 
 ### Workout
@@ -31,10 +31,10 @@ Każdy ekran pokazuje:
 - główny focus,
 - sugerowaną liczbę powtórzeń / czas,
 - krótki cue techniczny,
-- lokalny GIF,
+- lokalny GIF lub komunikat o braku wizualizacji,
 - link do źródła techniki.
 
-Po 60 sekundach licznik zatrzymuje się na `00:00`. `Gotowe / następne` zalicza ćwiczenie także przed końcem czasu. Przed następnym ćwiczeniem uruchamia przygotowanie. `Zacznij teraz` pomija pozostały czas przygotowania. `Poprzednie` wraca do poprzedniego ćwiczenia i uruchamia jego minutę od początku. Po ostatnim ćwiczeniu sesja kończy się bez kolejnego przygotowania. Karta `Teraz` otwiera aktywny ekran treningu.
+Po 60 sekundach licznik zatrzymuje się na `00:00`. `Gotowe / następne` zalicza ćwiczenie także przed końcem czasu. Przed następnym ćwiczeniem uruchamia przejście. `Zacznij teraz` pomija pozostały czas przejścia. `Poprzednie` wraca do poprzedniego ćwiczenia i uruchamia jego minutę od początku. Po ostatnim ćwiczeniu sesja kończy się bez kolejnego przejścia. Karta `Teraz` otwiera aktywny ekran treningu.
 `Zakończ sesję` zapisuje sesję jako pominiętą/przerwaną.
 
 ### Complete
@@ -42,14 +42,7 @@ Krótki dźwięk + lekkie konfetti. Po 4 sekundach zaczyna się nowy cykl Work.
 
 ## Scheduler
 
-Cele:
-1. zawsze rozpocząć od lekkiego ruchu/circulation,
-2. nie powtarzać tej samej głównej grupy w dwóch kolejnych ukończonych sesjach,
-3. preferować focus, który był dziś używany rzadziej,
-4. unikać ostatnio wykonywanych konkretnych ćwiczeń,
-5. respektować maksymalny poziom trudności,
-6. respektować ustawienia dotyczące ćwiczeń na podłodze i przy ścianie,
-7. kończyć lżejszym ruchem albo elementem posturalnym.
+Scheduler filtruje katalog według maksymalnej trudności i ustawień podłogi oraz ściany. Preferuje łatwy rozruch i zakończenie posturalne lub circulation. Pierwszy krok główny zmienia focus względem ostatniej ukończonej sesji z 24 godzin, gdy jest alternatywa. Ranking preferuje różne wzorce w planie, następnie mniejszą sumę wag wzorca i klucza w ostatnich 24 godzinach, dawniej wykonany klucz, niższą trudność i klucz w porządku ordinalnym. Wagi Easy, Medium i Hard wynoszą 1, 2 i 3. Historia obejmuje ukończone ćwiczenia także z sesji przerwanych. Wzorzec jest kategorią doboru, a nie pomiarem pracy mięśni. Katalog zawiera 36 ćwiczeń i 32 GIF-y.
 
 Fokusy:
 - Legs
@@ -75,6 +68,8 @@ Dla każdej sesji zapisywane są:
 - długość,
 - ćwiczenia i ich kolejność.
 
+Nowe rekordy przechowują kopię wzorca i trudności ćwiczenia. Starsze rekordy korzystają z katalogu; brak definicji daje wzorzec Unknown i nieznaną trudność. Migracja zachowuje historię i ustawienia.
+
 Metryki:
 - planowane sesje,
 - ukończone,
@@ -82,6 +77,9 @@ Metryki:
 - snooze,
 - średnie opóźnienie względem efektywnego terminu,
 - minuty ruchu.
+- ukończone ćwiczenia według wzorca, również z przerwanych sesji.
+
+Tydzień oznacza tydzień kalendarzowy od ustawionego dnia. Zakres 30 dni obejmuje dzisiejszą datę. Minuty ruchu pochodzą z ukończonych sesji, a nie z długości zaplanowanych ćwiczeń.
 
 ## UI
 

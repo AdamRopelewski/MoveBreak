@@ -4,7 +4,6 @@ using MoveBreak.Models;
 using MoveBreak.Services;
 using System.Diagnostics;
 using System.Globalization;
-using System.Text.Json;
 
 namespace MoveBreak.Forms;
 
@@ -32,6 +31,7 @@ internal sealed class MainForm : Form
     private WorkoutPlan? _plan;
     private int _stepIndex;
     private bool _readyForNextExercise;
+    private int _readyPhaseSeconds;
     private DateTimeOffset _exerciseStartedAt;
     private double _movementSeconds;
     private double[] _stepMovementSeconds = [];
@@ -78,6 +78,7 @@ internal sealed class MainForm : Form
     private HistoryChartControl _historyChart = null!;
     private FlowLayoutPanel _historyRows = null!;
     private DarkScrollHost _historyScroll = null!;
+    private FlowLayoutPanel _patternRows = null!;
     private Button _history7 = null!;
     private Button _history30 = null!;
     private DateTime _historyDate = DateTime.Today;
@@ -106,6 +107,7 @@ internal sealed class MainForm : Form
     private NumericUpDown _snoozeMinutes = null!;
     private NumericUpDown _maxSnoozes = null!;
     private NumericUpDown _readySeconds = null!;
+    private NumericUpDown _transitionSeconds = null!;
     private NumericUpDown _workoutMinutes = null!;
     private ComboBox _difficulty = null!;
     private ComboBox _weekStart = null!;
@@ -623,6 +625,20 @@ internal sealed class MainForm : Form
             RefreshHistoryRows();
         };
 
+        var patternCard = new CardPanel { Location = new Point(570, 195), Size = new Size(330, 220) };
+        _historyPage.Controls.Add(patternCard);
+        var patternTitle = Theme.Label("Wzorce ruchu: ukończone ćwiczenia", 10, Theme.Text, FontStyle.Bold);
+        patternTitle.SetBounds(14, 12, 300, 24);
+        patternTitle.AutoSize = false;
+        patternCard.Controls.Add(patternTitle);
+        var patternNote = Theme.Label("Obejmuje przerwane sesje. Minuty dotyczą ukończonych sesji.", 8, Theme.Muted);
+        patternNote.SetBounds(14, 37, 300, 38);
+        patternNote.AutoSize = false;
+        patternCard.Controls.Add(patternNote);
+        _patternRows = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = Theme.Panel };
+        var patternScroll = new DarkScrollHost(_patternRows) { Location = new Point(14, 78), Size = new Size(300, 128), BackColor = Theme.Panel };
+        patternCard.Controls.Add(patternScroll);
+
         _historyDayTitle = Theme.Label("Sesje z dnia", 12, Theme.Text, FontStyle.Bold);
         _historyDayTitle.Location = new Point(0, 445);
         _historyPage.Controls.Add(_historyDayTitle);
@@ -669,8 +685,12 @@ internal sealed class MainForm : Form
             exportFromLabel.Left = exportThroughLabel.Left - 141;
             _exportFrom.Left = exportFromLabel.Left + 28;
             metrics.Width = width;
-            chartCard.Width = width;
+            chartCard.Width = Math.Max(400, (int)(width * 0.60));
+            patternCard.SetBounds(chartCard.Right + 12, 195, width - chartCard.Width - 12, 220);
             _historyChart.Width = chartCard.ClientSize.Width - 28;
+            patternTitle.Width = Math.Max(0, patternCard.ClientSize.Width - 28);
+            patternNote.Width = patternTitle.Width;
+            patternScroll.Width = patternTitle.Width;
             _historyScroll.SetBounds(0, 490, width, Math.Max(100, _historyPage.ClientSize.Height - 490));
             foreach (Control row in _historyRows.Controls) row.Width = Math.Max(0, width - 28);
         };
@@ -733,7 +753,8 @@ internal sealed class MainForm : Form
         _workMinutes = AddNumber(card, "Interwał pracy", "Minuty do kolejnej przerwy.", AppSettings.MinWorkMinutes, AppSettings.MaxWorkMinutes, _settings.WorkMinutes, ref y);
         _snoozeMinutes = AddNumber(card, "Snooze", "Ile minut dodaje jedno odroczenie.", AppSettings.MinSnoozeMinutes, AppSettings.MaxSnoozeMinutes, _settings.SnoozeMinutes, ref y);
         _maxSnoozes = AddNumber(card, "Maks. snooze", $"Ile razy można odroczyć jedną przerwę. Twardy limit: {AppSettings.MaxMaxSnoozes}.", AppSettings.MinMaxSnoozes, AppSettings.MaxMaxSnoozes, _settings.MaxSnoozes, ref y);
-        _readySeconds = AddNumber(card, "Przygotowanie", "Odliczanie przed automatycznym startem treningu.", AppSettings.MinReadySeconds, AppSettings.MaxReadySeconds, _settings.ReadySeconds, ref y);
+        _readySeconds = AddNumber(card, "Przygotowanie", "Odliczanie przed sesją.", AppSettings.MinReadySeconds, AppSettings.MaxReadySeconds, _settings.ReadySeconds, ref y);
+        _transitionSeconds = AddNumber(card, "Przerwa między ćwiczeniami", "Odliczanie przed kolejnym ćwiczeniem.", AppSettings.MinTransitionSeconds, AppSettings.MaxTransitionSeconds, _settings.TransitionSeconds, ref y);
         _workoutMinutes = AddNumber(card, "Długość sesji", "Liczba około minutowych ćwiczeń w sesji.", AppSettings.MinWorkoutMinutes, AppSettings.MaxWorkoutMinutes, _settings.WorkoutMinutes, ref y);
 
         AddRowText(card, "Początek tygodnia", "Układ wykresu dla bieżącego tygodnia.", y);
@@ -989,13 +1010,14 @@ internal sealed class MainForm : Form
         EnsureSession();
         _phase = AppPhase.GetReady;
         _readyWasDue = fromDue;
-        _phaseEndsAt = DateTimeOffset.Now.AddSeconds(_settings.ReadySeconds);
+        _readyPhaseSeconds = _settings.ReadyPhaseSeconds(_readyForNextExercise);
+        _phaseEndsAt = DateTimeOffset.Now.AddSeconds(_readyPhaseSeconds);
 
-        if (_settings.SoundsEnabled) _audio.PlayBreak(_settings.MasterVolume);
+        if (!_readyForNextExercise && _settings.SoundsEnabled) _audio.PlayBreak(_settings.MasterVolume);
         if (fromDue)
         {
             if (_settings.NotificationsEnabled)
-                _tray.ShowBalloonTip(5000, "MoveBreak", "Czas wstać. Trening ruszy za minutę.", ToolTipIcon.Info);
+                _tray.ShowBalloonTip(5000, "MoveBreak", $"Czas wstać. Trening ruszy za {_readyPhaseSeconds} s.", ToolTipIcon.Info);
             RestoreWindow();
         }
 
@@ -1217,7 +1239,7 @@ internal sealed class MainForm : Form
                 _prepareInstruction.Text = exercise.Instruction;
             }
             _prepareTimer.Text = FormatLongTime(remain);
-            _prepareProgress.Value = 1 - remain / Math.Max(1, _settings.ReadySeconds);
+            _prepareProgress.Value = 1 - remain / Math.Max(1, _readyPhaseSeconds);
             _prepareSnooze.Text = $"+{_settings.SnoozeMinutes} min";
             _prepareSnooze.Visible = _readyWasDue && _snoozeCount < _settings.MaxSnoozes;
             return;
@@ -1235,11 +1257,12 @@ internal sealed class MainForm : Form
 
         try
         {
-            var next = FocusName(_scheduler.Build(_settings).Focus);
-            var last = _db.GetLastCompletedFocusToday();
+            var now = DateTimeOffset.Now;
+            var next = FocusName(_scheduler.Build(_settings, now).Focus);
+            var last = _db.GetLastCompletedFocus(now);
             _lastFocusStat.Text = last is null
                 ? $"Następny główny focus: {next}."
-                : $"Ostatni: {FocusName(last)}.\nNastępny: {next}.";
+                : $"Ostatni (24 h): {FocusName(last)}.\nNastępny: {next}.";
         }
         catch (InvalidOperationException)
         {
@@ -1255,12 +1278,30 @@ internal sealed class MainForm : Form
         _historyDelay.Text = $"{m.AverageDelayMinutes:0.#} min";
         _historyMinutes.Text = $"{m.MovementMinutes:0.#} min";
         _historyChart.Data = _db.GetDailyStats(_historyDays, _settings.WeekStart);
+        _patternRows.SuspendLayout();
+        foreach (Control row in _patternRows.Controls.Cast<Control>().ToArray()) row.Dispose();
+        var patterns = _db.GetPatternCounts(_historyDays, _settings.WeekStart, DateTime.Today);
+        if (patterns.Count == 0)
+            _patternRows.Controls.Add(Theme.Label("Brak ukończonych ćwiczeń w tym okresie", 9, Theme.Muted));
+        else
+            foreach (var (pattern, count) in patterns.OrderBy(x => x.Key))
+                _patternRows.Controls.Add(Theme.Label($"{PatternName(pattern)}: {count}", 9, Theme.Text));
+        _patternRows.ResumeLayout();
 
         SetHistoryButtonState(_history7, _historyDays == 7);
         SetHistoryButtonState(_history30, _historyDays == 30);
         _historyChart.SelectedDay = _historyDate;
         RefreshHistoryRows();
     }
+
+    private static string PatternName(MovementPattern pattern) => pattern switch
+    {
+        MovementPattern.Locomotion => "Przemieszczanie", MovementPattern.CalfRaise => "Wspięcia na palce",
+        MovementPattern.Squat => "Przysiad", MovementPattern.Lunge => "Wykrok", MovementPattern.Hinge => "Zawias biodrowy",
+        MovementPattern.Push => "Pchanie", MovementPattern.Pull => "Przyciąganie", MovementPattern.Core => "Stabilizacja tułowia",
+        MovementPattern.Scapular => "Ruch łopatek", MovementPattern.Mobility => "Mobilność", MovementPattern.ArmMovement => "Ruch ramion",
+        _ => "Brak klasyfikacji"
+    };
 
     private static void SetHistoryButtonState(Button button, bool selected)
     {
@@ -1512,35 +1553,7 @@ internal sealed class MainForm : Form
         if (file.ShowDialog(this) != DialogResult.OK) return;
         try
         {
-            var sessions = _db.GetSessionsInDateRange(from.ToDateTime(TimeOnly.MinValue), through.ToDateTime(TimeOnly.MinValue));
-            var report = new
-            {
-                from = from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                through = through.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                sessions = sessions.Select(s => new
-                {
-                    s.Id,
-                    s.DueAt,
-                    s.StartedAt,
-                    s.CompletedAt,
-                    s.Status,
-                    s.Focus,
-                    s.SnoozeCount,
-                    s.DurationSec,
-                    exercises = _db.GetSessionExercises(s.Id).Select(e => new
-                    {
-                        e.ExerciseKey,
-                        name = ExerciseCatalog.All.FirstOrDefault(x => x.Key == e.ExerciseKey)?.Name ?? e.ExerciseKey,
-                        e.Ordinal,
-                        e.SecondsPlanned,
-                        e.Completed,
-                        e.Skipped,
-                        e.StartedAt,
-                        e.CompletedAt
-                    }).ToArray()
-                }).ToArray()
-            };
-            File.WriteAllText(file.FileName, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(file.FileName, _db.ExportHistory(from, through));
         }
         catch (Exception ex)
         {
@@ -1555,6 +1568,7 @@ internal sealed class MainForm : Form
         _settings.SnoozeMinutes = (int)_snoozeMinutes.Value;
         _settings.MaxSnoozes = (int)_maxSnoozes.Value;
         _settings.ReadySeconds = (int)_readySeconds.Value;
+        _settings.TransitionSeconds = (int)_transitionSeconds.Value;
         _settings.WorkoutMinutes = (int)_workoutMinutes.Value;
         _settings.MaxDifficulty = (Difficulty)(_difficulty.SelectedIndex + 1);
         _settings.MasterVolume = _volume.Value;
