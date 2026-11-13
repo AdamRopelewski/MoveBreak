@@ -1,6 +1,6 @@
 # Źródła ćwiczeń
 
-32 aktywne GIF-y powstały z dostarczonych klatek PNG. Dawne GIF-y są w `src/MoveBreak/Assets/ExercisesLegacy`.
+Katalog zawiera 36 aktywnych GIF-ów: 32 powstały z dostarczonych klatek PNG, a cztery dostarczono jako gotowe animacje. Dawne GIF-y są w `src/MoveBreak/Assets/ExercisesLegacy`.
 
 ## Archiwalne GIF-y Workout Guide
 
@@ -26,7 +26,9 @@
 ## Odtworzenie archiwalnego GIF-a
 
 `scripts/fetch-exercise-media.ps1` pobiera tylko wpisy z adresem Workout Guide. Skrypt nie odtwarza nowych GIF-ów z klatek PNG. `scripts/publish.ps1` sprawdza SHA-256 aktywnych GIF-ów.
-# Dodatkowe ćwiczenia bez animacji
+# Dodatkowe ćwiczenia
+
+Animacje `bird_dog.gif`, `seated_thoracic_rotation.gif`, `seated_hip_march.gif` i `kneeling_hip_flexor_stretch.gif` dostarczył użytkownik jako gotowe GIF-y.
 
 - Bird dog: [ACE](https://www.acefitness.org/resources/everyone/exercise-library/14/bird-dog/).
 - Rotacja tułowia i unoszenie kolan na krześle: [NHS](https://www.nhs.uk/live-well/exercise/sitting-exercises/).

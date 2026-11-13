@@ -42,7 +42,7 @@ Krótki dźwięk + lekkie konfetti. Po 4 sekundach zaczyna się nowy cykl Work.
 
 ## Scheduler
 
-Scheduler filtruje katalog według maksymalnej trudności i ustawień podłogi oraz ściany. Preferuje łatwy rozruch i zakończenie posturalne lub circulation. Pierwszy krok główny zmienia focus względem ostatniej ukończonej sesji z 24 godzin, gdy jest alternatywa. Ranking preferuje różne wzorce w planie, następnie mniejszą sumę wag wzorca i klucza w ostatnich 24 godzinach, dawniej wykonany klucz, niższą trudność i klucz w porządku ordinalnym. Wagi Easy, Medium i Hard wynoszą 1, 2 i 3. Historia obejmuje ukończone ćwiczenia także z sesji przerwanych. Wzorzec jest kategorią doboru, a nie pomiarem pracy mięśni. Katalog zawiera 36 ćwiczeń i 32 GIF-y.
+Scheduler filtruje katalog według maksymalnej trudności i ustawień podłogi oraz ściany. Preferuje łatwy rozruch i zakończenie posturalne lub circulation. Pierwszy krok główny zmienia focus względem ostatniej ukończonej sesji z 24 godzin, gdy jest alternatywa. Ranking preferuje różne wzorce w planie, następnie mniejszą sumę wag wzorca i klucza w ostatnich 24 godzinach, dawniej wykonany klucz, niższą trudność i klucz w porządku ordinalnym. Wagi Easy, Medium i Hard wynoszą 1, 2 i 3. Historia obejmuje ukończone ćwiczenia także z sesji przerwanych. Wzorzec jest kategorią doboru, a nie pomiarem pracy mięśni. Katalog zawiera 36 ćwiczeń i 36 GIF-ów.
 
 Fokusy:
 - Legs

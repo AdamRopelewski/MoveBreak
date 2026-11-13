@@ -21,7 +21,7 @@
 18. Baza jest backupowana raz dziennie; trzymane jest 7 ostatnich kopii.
 19. Dark mode jest jedynym motywem.
 20. Animacje ćwiczeń są własne, aby uniknąć hotlinkowania, znikających URL-i i niejasnych licencji.
-21. Katalog zawiera 36 ćwiczeń i 32 GIF-y. Wzorzec ruchu służy doborowi i statystykom, a nie pomiarowi pracy mięśni.
+21. Katalog zawiera 36 ćwiczeń i 36 GIF-ów. Wzorzec ruchu służy doborowi i statystykom, a nie pomiarowi pracy mięśni.
 22. Scheduler uwzględnia ukończone ćwiczenia z ostatnich 24 godzin niezależnie od statusu sesji. Waga wynosi 1, 2 lub 3 według trudności ćwiczenia.
 23. Kopia wzorca i trudności pozostaje w historii; starsze rekordy korzystają z katalogu, a nieznane klucze pozostają widoczne.
 24. Historia obejmuje tydzień kalendarzowy lub 30 dat. Statystyki wzorców obejmują przerwane sesje; minuty ruchu dotyczą ukończonych sesji.

@@ -14,7 +14,7 @@ WinFormsowy przypominacz o ruchu dla osób spędzających dużo czasu przy kompu
 - po 60 s licznik ćwiczenia zatrzymuje się na `00:00`; `Gotowe / następne` potwierdza zakończenie, a `Poprzednie` uruchamia poprzednie ćwiczenie od początku
 - karta `Teraz` wraca do aktywnego ćwiczenia
 - scheduler różnicuje wzorce ruchu, uwzględnia ukończenia z ostatnich 24 godzin i zmienia główny focus, gdy jest alternatywa
-- 36 ćwiczeń w 3 poziomach trudności, w tym 32 GIF-y; ćwiczenia bez GIF-a pokazują komunikat o braku wizualizacji
+- 36 ćwiczeń w 3 poziomach trudności i 36 GIF-ów; ćwiczenia bez GIF-a pokazują komunikat o braku wizualizacji
 - opcjonalne ćwiczenia na podłodze
 - opcjonalne ćwiczenia przy ścianie
 - lokalne animacje GIF działające offline; katalog w `Data/exercises.json`
@@ -63,7 +63,7 @@ Odinstalowanie aplikacji nie usuwa historii.
 ## Development
 
 - `run-dev.bat` – uruchomienie z kodu
-- `test.bat` – smoke test katalogu ćwiczeń i assetów
+- `test.bat` – smoke testy katalogu, historii, schedulera, statystyk i przepływu sesji
 - `build-release.bat` – self-contained publish do `out\publish`
 - `uninstall.bat` – usuwa aplikację, zostawia dane
 
@@ -90,7 +90,7 @@ Nie ma light mode, gradientów ani glow.
 
 Każdy wpis ma wzorzec ruchu `pattern`; dla `Mobility` podaje także `mobilityRegion`. To kategorie doboru, nie pomiar pracy mięśni. W rankingu ukończenia mają wagę trudności 1, 2 lub 3. Uwzględniane są ukończone ćwiczenia z każdego statusu sesji. Starsza historia korzysta z katalogu, gdy brak w niej zapisanej kopii metadanych; nieznany klucz pozostaje w historii i eksporcie. Statystyki wzorców obejmują także przerwane sesje, a minuty ruchu dotyczą ukończonych sesji.
 
-32 aktywne GIF-y powstały z dostarczonych klatek PNG. Dawne GIF-y zachowano w `src/MoveBreak/Assets/ExercisesLegacy`. Źródła opisuje [docs/EXERCISE_SOURCES.md](docs/EXERCISE_SOURCES.md).
+32 GIF-y powstały z dostarczonych klatek PNG, a cztery kolejne zostały dostarczone jako gotowe animacje. Dawne GIF-y zachowano w `src/MoveBreak/Assets/ExercisesLegacy`. Źródła opisuje [docs/EXERCISE_SOURCES.md](docs/EXERCISE_SOURCES.md).
 
 `scripts/fetch-exercise-media.ps1` odtwarza GIF-y z Workout Guide z ImageMagick 7 w `PATH`. `scripts/publish.ps1` sprawdza aktywne pliki i ich SHA-256 przed publikacją. Instalacja działa bez pobierania grafik.
 
