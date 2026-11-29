@@ -38,8 +38,8 @@ jobs:
           }
           "APP_VERSION=$($Matches[1])" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-      - name: Run smoke tests
-        run: dotnet run --project tests/MoveBreak.SmokeTests/MoveBreak.SmokeTests.csproj --configuration Release
+      - name: Run tests
+        run: dotnet test MoveBreak.sln --configuration Release
 
       - name: Publish self-contained app
         shell: pwsh
@@ -52,9 +52,6 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path out/installer | Out-Null
-          $catalog = 'out/publish/Data/exercises.json'
-          $catalogHash = (Get-FileHash $catalog -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$catalogHash" | Set-Content out/publish/Data/exercises.stock.sha256 -Encoding ascii
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
           & $iscc "/DAppVersion=$env:APP_VERSION" installer/MoveBreak.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }

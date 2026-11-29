@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "0.1.1"
+  #define AppVersion "0.3.1"
 #endif
 
 #define AppName "MoveBreak"
@@ -29,8 +29,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
 
 [Files]
-Source: "..\out\publish\*"; DestDir: "{app}"; Excludes: "Data\exercises.json"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\out\publish\Data\exercises.json"; DestDir: "{app}\Data"; Flags: onlyifdoesntexist
+Source: "..\out\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\MoveBreak"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"

@@ -28,6 +28,7 @@ internal partial class MainWindow : Window
     private readonly Database _db;
     private readonly AppSettings _settings;
     private readonly WorkoutScheduler _scheduler;
+    private readonly SessionController _session;
     private readonly AudioService _audio = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
 
@@ -35,22 +36,6 @@ internal partial class MainWindow : Window
     private WinForms.NotifyIcon _tray = null!;
     private DrawingIcon? _trayIcon;
     private bool _reallyExit;
-
-    private AppPhase _phase;
-    private DateTimeOffset _cycleStartedAt;
-    private DateTimeOffset _originalDueAt;
-    private DateTimeOffset _dueAt;
-    private DateTimeOffset _phaseEndsAt;
-    private bool _readyWasDue;
-    private int _snoozeCount;
-    private long? _sessionId;
-    private WorkoutPlan? _plan;
-    private int _stepIndex;
-    private bool _readyForNextExercise;
-    private int _readyPhaseSeconds;
-    private DateTimeOffset _exerciseStartedAt;
-    private double _movementSeconds;
-    private double[] _stepMovementSeconds = [];
 
     private DateTime _historyDate = DateTime.Today;
     private long? _historySelectedSessionId;
@@ -81,6 +66,7 @@ internal partial class MainWindow : Window
         _db = db;
         _settings = settings;
         _scheduler = scheduler;
+        _session = new SessionController(db, settings, scheduler);
 
         Resources.MergedDictionaries.Add(new ResourceDictionary
         {
@@ -108,8 +94,13 @@ internal partial class MainWindow : Window
 
         BuildSettingsControls();
         BuildTray();
+        WireSessionEvents();
 
-        _timer.Tick += (_, _) => Tick();
+        _timer.Tick += (_, _) =>
+        {
+            _session.Tick();
+            UpdateUi();
+        };
         SourceInitialized += (_, _) => Theme.DarkenTitleBar(this);
         Loaded += (_, _) =>
         {
@@ -119,8 +110,59 @@ internal partial class MainWindow : Window
         Closing += OnWindowClosing;
         Closed += OnWindowClosed;
 
-        StartNewCycle();
+        _session.StartNewCycle();
         _timer.Start();
+    }
+
+    private void WireSessionEvents()
+    {
+        _session.PlanBuildFailed += message =>
+            WpfMessageBox.Show(this, message, "MoveBreak", MessageBoxButton.OK, MessageBoxImage.Warning);
+
+        _session.EnteredReady += (fromDue, readySeconds) =>
+        {
+            if (!_session.ReadyForNextExercise && _settings.SoundsEnabled)
+                _audio.PlayBreak(_settings.MasterVolume);
+            if (fromDue)
+            {
+                if (_settings.NotificationsEnabled)
+                    _tray.ShowBalloonTip(5000, "MoveBreak", $"Czas wstać. Trening ruszy za {readySeconds} s.", WinForms.ToolTipIcon.Info);
+                RestoreWindow();
+            }
+            ShowPage(_preparePage);
+        };
+
+        _session.ExerciseStarted += (step, firstStepOfSession) =>
+        {
+            LoadExercise(step);
+            _previousExerciseButton.IsEnabled = _session.CanGoPrevious;
+            if (firstStepOfSession) RestoreWindow();
+            ShowPage(_workoutPage);
+        };
+
+        _session.SessionCompleted += seconds =>
+        {
+            if (_settings.SoundsEnabled) _audio.PlayComplete(_settings.MasterVolume);
+            ShowPage(_nowPage);
+            _nowTitle.Text = "Sesja ukończona";
+            _timerLabel.Text = "✓";
+            _nowSubtitle.Text = $"{seconds / 60.0:0.0} min ruchu zapisane. Nowy cykl zacznie się za chwilę.";
+            _primaryAction.Content = "Zacznij kolejny cykl";
+            _primaryAction.Visibility = Visibility.Visible;
+            _timerProgress.Value = 1;
+            UpdateNowStats();
+            _confetti.Burst();
+        };
+
+        _session.StateChanged += () =>
+        {
+            if (_session.Phase == AppPhase.Work)
+            {
+                ShowPage(_nowPage);
+                UpdateNowStats();
+            }
+            UpdateUi();
+        };
     }
 
     private void TryLoadWindowIcon()
@@ -184,7 +226,14 @@ internal partial class MainWindow : Window
     }
 
     private void NavNow_Click(object sender, RoutedEventArgs e)
-        => ShowPage(_phase == AppPhase.Workout ? _workoutPage : _phase == AppPhase.GetReady ? _preparePage : _nowPage);
+        => ShowPage(ActiveSessionPage());
+
+    private UIElement ActiveSessionPage() => _session.Phase switch
+    {
+        AppPhase.Workout => _workoutPage,
+        AppPhase.GetReady => _preparePage,
+        _ => _nowPage
+    };
 
     private void NavHistory_Click(object sender, RoutedEventArgs e)
     {
@@ -200,13 +249,13 @@ internal partial class MainWindow : Window
     }
     private void NavSettings_Click(object sender, RoutedEventArgs e) => ShowPage(_settingsPage);
 
-    private void PrimaryAction_Click(object sender, RoutedEventArgs e) => PrimaryAction();
-    private void BeginWorkout_Click(object sender, RoutedEventArgs e) => BeginWorkout();
-    private void Snooze_Click(object sender, RoutedEventArgs e) => Snooze();
-    private void SkipSession_Click(object sender, RoutedEventArgs e) => SkipSession();
-    private void PreviousExercise_Click(object sender, RoutedEventArgs e) => PreviousExercise();
-    private void NextExercise_Click(object sender, RoutedEventArgs e) => AdvanceExercise(skipped: false);
-    private void SkipRemainingWorkout_Click(object sender, RoutedEventArgs e) => SkipRemainingWorkout();
+    private void PrimaryAction_Click(object sender, RoutedEventArgs e) => _session.PrimaryAction();
+    private void BeginWorkout_Click(object sender, RoutedEventArgs e) => _session.BeginWorkout();
+    private void Snooze_Click(object sender, RoutedEventArgs e) => _session.Snooze();
+    private void SkipSession_Click(object sender, RoutedEventArgs e) => _session.SkipSession();
+    private void PreviousExercise_Click(object sender, RoutedEventArgs e) => _session.PreviousExercise();
+    private void NextExercise_Click(object sender, RoutedEventArgs e) => _session.AdvanceExercise(skipped: false);
+    private void SkipRemainingWorkout_Click(object sender, RoutedEventArgs e) => _session.SkipRemainingWorkout();
     private void History7_Click(object sender, RoutedEventArgs e) { _historyDays = 7; RefreshHistory(); }
     private void History30_Click(object sender, RoutedEventArgs e) { _historyDays = 30; RefreshHistory(); }
     private void ExportHistory_Click(object sender, RoutedEventArgs e) => ExportHistory();
@@ -214,8 +263,8 @@ internal partial class MainWindow : Window
 
     private void WorkoutSourceLink_Click(object sender, RoutedEventArgs e)
     {
-        if (_plan is null || _stepIndex >= _plan.Steps.Count) return;
-        OpenUrl(_plan.Steps[_stepIndex].Exercise.TechniqueSourceUrl);
+        if (_session.CurrentStep is { } step)
+            OpenUrl(step.Exercise.TechniqueSourceUrl);
     }
 
     private void DetailLink_Click(object sender, RoutedEventArgs e)
@@ -496,166 +545,27 @@ internal partial class MainWindow : Window
         return DrawingSystemIcons.Application;
     }
 
-    private void StartNewCycle()
-    {
-        _phase = AppPhase.Work;
-        _cycleStartedAt = DateTimeOffset.Now;
-        _originalDueAt = _cycleStartedAt.AddMinutes(_settings.WorkMinutes);
-        _dueAt = _originalDueAt;
-        _phaseEndsAt = _dueAt;
-        _readyWasDue = false;
-        _snoozeCount = 0;
-        _sessionId = null;
-        _plan = null;
-        _stepIndex = 0;
-        _readyForNextExercise = false;
-        _movementSeconds = 0;
-        _stepMovementSeconds = [];
-
-        ShowPage(_nowPage);
-        UpdateNowStats();
-        UpdateUi();
-    }
-
-    private void Tick()
-    {
-        var now = DateTimeOffset.Now;
-
-        if (_phase == AppPhase.Work && now >= _dueAt)
-            EnterReady(fromDue: true);
-        else if (_phase == AppPhase.GetReady && now >= _phaseEndsAt)
-            BeginWorkout();
-        else if (_phase == AppPhase.Complete && now >= _phaseEndsAt)
-            StartNewCycle();
-
-        UpdateUi();
-    }
-
-    private void PrimaryAction()
-    {
-        if (_phase == AppPhase.Work)
-            EnterReady(fromDue: false);
-        else if (_phase == AppPhase.GetReady)
-            BeginWorkout();
-        else if (_phase == AppPhase.Complete)
-            StartNewCycle();
-    }
-
     private void StartWorkoutFromAnywhere()
     {
-        if (_phase == AppPhase.Workout)
+        if (_session.Phase == AppPhase.Workout)
         {
             RestoreWindow();
             ShowPage(_workoutPage);
             return;
         }
 
-        if (_phase == AppPhase.Complete)
-            StartNewCycle();
+        if (_session.Phase == AppPhase.Complete)
+            _session.StartNewCycle();
 
-        if (_phase == AppPhase.Work)
-            EnterReady(fromDue: false);
+        if (_session.Phase == AppPhase.Work)
+            _session.EnterReady(fromDue: false);
         RestoreWindow();
-        ShowPage(_phase == AppPhase.GetReady ? _preparePage : _nowPage);
-    }
-
-    private void EnterReady(bool fromDue)
-    {
-        if (_phase == AppPhase.Workout) return;
-
-        if (_plan is null)
-        {
-            try { _plan = _scheduler.Build(_settings); }
-            catch (InvalidOperationException ex)
-            {
-                WpfMessageBox.Show(this, ex.Message, "MoveBreak", MessageBoxButton.OK, MessageBoxImage.Warning);
-                StartNewCycle();
-                return;
-            }
-        }
-
-        EnsureSession();
-        _phase = AppPhase.GetReady;
-        _readyWasDue = fromDue;
-        _readyPhaseSeconds = _settings.ReadyPhaseSeconds(_readyForNextExercise);
-        _phaseEndsAt = DateTimeOffset.Now.AddSeconds(_readyPhaseSeconds);
-
-        if (!_readyForNextExercise && _settings.SoundsEnabled) _audio.PlayBreak(_settings.MasterVolume);
-        if (fromDue)
-        {
-            if (_settings.NotificationsEnabled)
-                _tray.ShowBalloonTip(5000, "MoveBreak", $"Czas wstać. Trening ruszy za {_readyPhaseSeconds} s.", WinForms.ToolTipIcon.Info);
-            RestoreWindow();
-        }
-
-        ShowPage(_preparePage);
-        UpdateUi();
-    }
-
-    private void Snooze()
-    {
-        if (_phase != AppPhase.GetReady || !_readyWasDue) return;
-        if (_snoozeCount >= _settings.MaxSnoozes) return;
-
-        EnsureSession();
-        _snoozeCount++;
-        _dueAt = DateTimeOffset.Now.AddMinutes(_settings.SnoozeMinutes);
-        _phaseEndsAt = _dueAt;
-        _phase = AppPhase.Work;
-        _readyWasDue = false;
-
-        if (_sessionId.HasValue)
-            _db.UpdateSnooze(_sessionId.Value, _dueAt, _snoozeCount);
-
-        ShowPage(_nowPage);
-        UpdateUi();
-    }
-
-    private void BeginWorkout()
-    {
-        if (_phase == AppPhase.Workout) return;
-
-        if (_readyForNextExercise && _plan is not null)
-        {
-            _readyForNextExercise = false;
-            _phase = AppPhase.Workout;
-            StartExerciseStep();
-            ShowPage(_workoutPage);
-            return;
-        }
-
-        if (_plan is null) return;
-        EnsureSession();
-        _stepIndex = 0;
-        _phase = AppPhase.Workout;
-        _movementSeconds = 0;
-        _stepMovementSeconds = new double[_plan.Steps.Count];
-
-        _db.BeginSession(_sessionId!.Value, _plan, _settings.MaxDifficulty);
-        StartExerciseStep();
-        RestoreWindow();
-        ShowPage(_workoutPage);
-    }
-
-    private void StartExerciseStep()
-    {
-        if (_plan is null || _stepIndex >= _plan.Steps.Count)
-        {
-            CompleteWorkout();
-            return;
-        }
-
-        var step = _plan.Steps[_stepIndex];
-        _exerciseStartedAt = DateTimeOffset.Now;
-        _phaseEndsAt = _exerciseStartedAt.AddSeconds(step.Seconds);
-        _db.MarkExerciseStarted(_sessionId!.Value, _stepIndex);
-        LoadExercise(step);
-        _previousExerciseButton.IsEnabled = _stepIndex > 0;
+        ShowPage(ActiveSessionPage());
     }
 
     private void LoadExercise(WorkoutStep step)
     {
-        _exerciseCount.Text = $"{_stepIndex + 1} / {_plan!.Steps.Count}   •   {FocusName(_plan.Focus)}";
+        _exerciseCount.Text = $"{_session.StepIndex + 1} / {_session.Plan!.Steps.Count}   •   {FocusName(_session.Plan.Focus)}";
         _exerciseName.Text = step.Exercise.Name;
         _exerciseMeta.Text = $"{DifficultyName(step.Exercise.Difficulty)}  •  {FocusName(step.Exercise.Focus)}";
         _exerciseSuggested.Text = $"Cel: {step.Exercise.Suggested}";
@@ -670,141 +580,52 @@ internal partial class MainWindow : Window
         _missingVisualization.Visibility = _exerciseImage.HasImage ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private void AdvanceExercise(bool skipped)
-    {
-        if (_phase != AppPhase.Workout || _plan is null || !_sessionId.HasValue) return;
-
-        var elapsed = Math.Min(_plan.Steps[_stepIndex].Seconds, Math.Max(0, (DateTimeOffset.Now - _exerciseStartedAt).TotalSeconds));
-        _movementSeconds += elapsed - _stepMovementSeconds[_stepIndex];
-        _stepMovementSeconds[_stepIndex] = elapsed;
-        _db.CompleteExercise(_sessionId.Value, _stepIndex, skipped);
-        _stepIndex++;
-
-        if (_stepIndex >= _plan.Steps.Count)
-            CompleteWorkout();
-        else
-        {
-            _readyForNextExercise = true;
-            _phase = AppPhase.GetReady;
-            EnterReady(fromDue: false);
-        }
-    }
-
-    private void PreviousExercise()
-    {
-        if (_phase != AppPhase.Workout || _plan is null || !_sessionId.HasValue || _stepIndex == 0) return;
-
-        _stepIndex--;
-        _movementSeconds -= _stepMovementSeconds[_stepIndex];
-        _stepMovementSeconds[_stepIndex] = 0;
-        StartExerciseStep();
-        UpdateUi();
-    }
-
-    private void SkipRemainingWorkout()
-    {
-        if (_phase != AppPhase.Workout || _plan is null || !_sessionId.HasValue) return;
-
-        _db.CompleteExercise(_sessionId.Value, _stepIndex, skipped: true);
-        for (var i = _stepIndex + 1; i < _plan.Steps.Count; i++)
-            _db.CompleteExercise(_sessionId.Value, i, skipped: true);
-
-        _db.SkipSession(_sessionId.Value);
-        StartNewCycle();
-    }
-
-    private void CompleteWorkout()
-    {
-        if (!_sessionId.HasValue) return;
-
-        var seconds = Math.Max(1, (int)Math.Round(_movementSeconds));
-        _db.CompleteSession(_sessionId.Value, seconds);
-
-        _phase = AppPhase.Complete;
-        _phaseEndsAt = DateTimeOffset.Now.AddSeconds(4);
-
-        if (_settings.SoundsEnabled) _audio.PlayComplete(_settings.MasterVolume);
-
-        ShowPage(_nowPage);
-        _nowTitle.Text = "Sesja ukończona";
-        _timerLabel.Text = "✓";
-        _nowSubtitle.Text = $"{seconds / 60.0:0.0} min ruchu zapisane. Nowy cykl zacznie się za chwilę.";
-        _primaryAction.Content = "Zacznij kolejny cykl";
-        _primaryAction.Visibility = Visibility.Visible;
-        _snoozeButton.Visibility = Visibility.Collapsed;
-        _skipSessionButton.Visibility = Visibility.Collapsed;
-        _timerProgress.Value = 1;
-        UpdateNowStats();
-        _confetti.Burst();
-    }
-
-    private void SkipSession()
-    {
-        EnsureSession();
-        if (_readyForNextExercise && _plan is not null && _sessionId.HasValue)
-            for (var i = _stepIndex; i < _plan.Steps.Count; i++)
-                _db.CompleteExercise(_sessionId.Value, i, skipped: true);
-        if (_sessionId.HasValue) _db.SkipSession(_sessionId.Value);
-        StartNewCycle();
-    }
-
-    private void EnsureSession()
-    {
-        if (_sessionId.HasValue) return;
-        _sessionId = _db.CreateSession(_originalDueAt, _dueAt, _snoozeCount);
-    }
-
     private void UpdateUi()
     {
-        if (_phase == AppPhase.Workout)
+        if (_session.Phase == AppPhase.Workout)
         {
-            if (_plan is null || _stepIndex >= _plan.Steps.Count) return;
-            var step = _plan.Steps[_stepIndex];
-            var remain = Math.Max(0, (_phaseEndsAt - DateTimeOffset.Now).TotalSeconds);
+            if (_session.CurrentStep is not { } step) return;
+            var remain = _session.RemainingSeconds();
             _exerciseTimer.Text = TimeSpan.FromSeconds(Math.Ceiling(remain)).ToString(@"mm\:ss");
             _exerciseProgress.Value = 1 - (remain / step.Seconds);
             return;
         }
 
-        if (_phase == AppPhase.Complete) return;
+        if (_session.Phase == AppPhase.Complete) return;
 
-        if (_phase == AppPhase.Work)
+        if (_session.Phase == AppPhase.Work)
         {
-            var remain = Math.Max(0, (_dueAt - DateTimeOffset.Now).TotalSeconds);
-            _nowTitle.Text = _snoozeCount > 0 ? "Odroczona przerwa za" : "Następna przerwa za";
+            var remain = _session.RemainingSeconds();
+            _nowTitle.Text = _session.SnoozeCount > 0 ? "Odroczona przerwa za" : "Następna przerwa za";
             _timerLabel.Text = FormatLongTime(remain);
-            _nowSubtitle.Text = _snoozeCount > 0
-                ? $"Odroczenie {_snoozeCount}/{_settings.MaxSnoozes}. Po tym czasie zacznie się {_settings.ReadySeconds}-sekundowe przygotowanie."
+            _nowSubtitle.Text = _session.SnoozeCount > 0
+                ? $"Odroczenie {_session.SnoozeCount}/{_settings.MaxSnoozes}. Po tym czasie zacznie się {_settings.ReadySeconds}-sekundowe przygotowanie."
                 : $"Po czasie dostaniesz {_settings.ReadySeconds} sekund na wstanie i przygotowanie.";
             _primaryAction.Content = "Trening teraz";
             _primaryAction.Visibility = Visibility.Visible;
-            _snoozeButton.Visibility = Visibility.Collapsed;
-            _skipSessionButton.Visibility = Visibility.Collapsed;
-            var total = Math.Max(1, (_dueAt - _cycleStartedAt).TotalSeconds);
+            var total = Math.Max(1, (_session.DueAt - _session.CycleStartedAt).TotalSeconds);
             _timerProgress.Value = 1 - remain / total;
         }
-        else if (_phase == AppPhase.GetReady)
+        else if (_session.Phase == AppPhase.GetReady)
         {
-            var remain = Math.Max(0, (_phaseEndsAt - DateTimeOffset.Now).TotalSeconds);
-            if (_plan is not null && _stepIndex < _plan.Steps.Count)
+            var remain = _session.RemainingSeconds();
+            if (_session.CurrentStep is { } step)
             {
-                var exercise = _plan.Steps[_stepIndex].Exercise;
+                var exercise = step.Exercise;
                 _prepareName.Text = exercise.Name;
                 _prepareMeta.Text = $"{DifficultyName(exercise.Difficulty)}  •  {FocusName(exercise.Focus)}  •  Cel: {exercise.Suggested}";
                 _prepareInstruction.Text = exercise.Instruction;
             }
             _prepareTimer.Text = FormatLongTime(remain);
-            _prepareProgress.Value = 1 - remain / Math.Max(1, _readyPhaseSeconds);
+            _prepareProgress.Value = 1 - remain / Math.Max(1, _session.ReadyPhaseSeconds);
             _prepareSnooze.Content = $"+{_settings.SnoozeMinutes} min";
-            _prepareSnooze.Visibility = _readyWasDue && _snoozeCount < _settings.MaxSnoozes
-                ? Visibility.Visible
-                : Visibility.Collapsed;
+            _prepareSnooze.Visibility = _session.CanSnooze ? Visibility.Visible : Visibility.Collapsed;
             return;
         }
 
         _snoozeInfo.Text = _settings.MaxSnoozes == 0
             ? "Snooze wyłączony."
-            : $"Snooze: {_snoozeCount}/{_settings.MaxSnoozes} wykorzystane.";
+            : $"Snooze: {_session.SnoozeCount}/{_settings.MaxSnoozes} wykorzystane.";
     }
 
     private void UpdateNowStats()
@@ -1118,7 +939,7 @@ internal partial class MainWindow : Window
         RefreshHistory();
         UpdateNowStats();
         UpdateUi();
-        ShowPage(_phase == AppPhase.Workout ? _workoutPage : _phase == AppPhase.GetReady ? _preparePage : _nowPage);
+        ShowPage(ActiveSessionPage());
     }
 
     private void RestoreWindow()

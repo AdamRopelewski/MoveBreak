@@ -36,7 +36,18 @@ internal sealed class Database
             var today = DateTime.Today.ToString("yyyy-MM-dd");
             var target = Path.Combine(backupDir, $"movebreak-{today}.db");
             if (!File.Exists(target))
-                File.Copy(_dbPath, target, false);
+            {
+                var tempTarget = target + ".tmp";
+                if (File.Exists(tempTarget)) File.Delete(tempTarget);
+                using (var cn = Open())
+                using (var cmd = cn.CreateCommand())
+                {
+                    cmd.CommandText = "VACUUM INTO $target;";
+                    cmd.Parameters.AddWithValue("$target", tempTarget);
+                    cmd.ExecuteNonQuery();
+                }
+                File.Move(tempTarget, target, overwrite: false);
+            }
 
             var backups = new DirectoryInfo(backupDir)
                 .GetFiles("movebreak-*.db")

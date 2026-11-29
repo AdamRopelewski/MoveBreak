@@ -10,7 +10,7 @@
     <ApplicationIcon>Assets\movebreak.ico</ApplicationIcon>
     <AssemblyName>MoveBreak</AssemblyName>
     <RootNamespace>MoveBreak</RootNamespace>
-    <Version>0.3.0</Version>
+    <Version>0.3.1</Version>
     <Platforms>AnyCPU;x64</Platforms>
   </PropertyGroup>
 
