@@ -28,7 +28,7 @@ internal sealed class AnimatedGifImage : System.Windows.Controls.Image
         Loaded += (_, _) => UpdatePlayback();
     }
 
-    public void LoadFile(string? path)
+    public void LoadFile(string? path, bool animate = true)
     {
         _timer.Stop();
         _frames = [];
@@ -40,6 +40,20 @@ internal sealed class AnimatedGifImage : System.Windows.Controls.Image
 
         try
         {
+            if (!animate)
+            {
+                var thumb = new BitmapImage();
+                thumb.BeginInit();
+                thumb.CacheOption = BitmapCacheOption.OnLoad;
+                thumb.DecodePixelWidth = 240;
+                thumb.UriSource = new Uri(path, UriKind.Absolute);
+                thumb.EndInit();
+                thumb.Freeze();
+                _frames = [new GifFrame(thumb, 100)];
+                Source = thumb;
+                return;
+            }
+
             using var stream = File.OpenRead(path);
             var decoder = new GifBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
             if (decoder.Frames.Count == 0) return;

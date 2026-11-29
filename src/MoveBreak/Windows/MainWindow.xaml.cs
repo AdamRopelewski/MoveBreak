@@ -57,6 +57,7 @@ internal partial class MainWindow : Window
     private int _historyDays = 7;
 
     private UIElement _detailReturnPage = null!;
+    private bool _galleryBuilt;
 
     private NumberStepper _workMinutes = null!;
     private NumberStepper _snoozeMinutes = null!;
@@ -105,7 +106,6 @@ internal partial class MainWindow : Window
             RefreshHistoryRows();
         };
 
-        BuildGalleryItems();
         BuildSettingsControls();
         BuildTray();
 
@@ -192,7 +192,12 @@ internal partial class MainWindow : Window
         ShowPage(_historyPage);
     }
 
-    private void NavGallery_Click(object sender, RoutedEventArgs e) => ShowPage(_galleryPage);
+    private void NavGallery_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_galleryBuilt)
+            BuildGalleryItems();
+        ShowPage(_galleryPage);
+    }
     private void NavSettings_Click(object sender, RoutedEventArgs e) => ShowPage(_settingsPage);
 
     private void PrimaryAction_Click(object sender, RoutedEventArgs e) => PrimaryAction();
@@ -224,6 +229,7 @@ internal partial class MainWindow : Window
 
     private void BuildGalleryItems()
     {
+        _galleryBuilt = true;
         _galleryCount.Text = $"{ExerciseCatalog.All.Count} ćwiczeń • wybierz, aby zobaczyć szczegóły";
         _galleryItems.Children.Clear();
 
@@ -241,7 +247,7 @@ internal partial class MainWindow : Window
             var stack = new StackPanel();
             var mediaHost = new Grid { Height = 150, Margin = new Thickness(0, 0, 0, 10) };
             var gif = new AnimatedGifImage();
-            LoadExerciseGif(gif, exercise.MediaFile);
+            LoadExerciseGif(gif, exercise.MediaFile, animate: false);
             mediaHost.Children.Add(gif);
 
             if (!gif.HasImage)
@@ -1049,9 +1055,9 @@ internal partial class MainWindow : Window
         ShowPage(_exerciseDetailPage);
     }
 
-    private static void LoadExerciseGif(AnimatedGifImage image, string mediaFile)
+    private static void LoadExerciseGif(AnimatedGifImage image, string mediaFile, bool animate = true)
     {
-        image.LoadFile(ExerciseCatalog.ResolveMediaPath(mediaFile));
+        image.LoadFile(ExerciseCatalog.ResolveMediaPath(mediaFile), animate);
     }
 
     private void ExportHistory()
