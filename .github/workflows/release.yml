@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing release tag, for example v0.3.0
+        description: Existing release tag, for example v0.3.1
         required: true
         type: string
 
@@ -41,22 +41,37 @@ jobs:
       - name: Run smoke tests
         run: dotnet run --project tests/MoveBreak.SmokeTests/MoveBreak.SmokeTests.csproj --configuration Release
 
-      - name: Build MSIX package
+      - name: Publish self-contained app
+        shell: pwsh
+        run: ./scripts/publish.ps1 -Version $env:APP_VERSION
+
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build Windows installer (.exe)
         shell: pwsh
         run: |
-          ./scripts/build-msix.ps1 -Version $env:APP_VERSION
-          $msix = Get-ChildItem out/msix/MoveBreak-*-x64.msix | Select-Object -First 1
-          if (-not $msix) { throw 'MSIX output was not created.' }
-          $hash = (Get-FileHash $msix.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  $($msix.Name)" | Set-Content out/msix/SHA256SUMS.txt -Encoding ascii
+          New-Item -ItemType Directory -Force -Path out/installer | Out-Null
+          $catalog = 'out/publish/Data/exercises.json'
+          $catalogHash = (Get-FileHash $catalog -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$catalogHash" | Set-Content out/publish/Data/exercises.stock.sha256 -Encoding ascii
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
+          & $iscc "/DAppVersion=$env:APP_VERSION" installer/MoveBreak.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          $installer = Get-ChildItem out/installer/MoveBreak-Setup-*.exe | Select-Object -First 1
+          if (-not $installer) { throw 'Installer output was not created.' }
+          $hash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($installer.Name)" | Set-Content out/installer/SHA256SUMS.txt -Encoding ascii
 
-      - name: Upload MSIX artifact
+      - name: Build MSIX artifact (for Microsoft Store)
+        shell: pwsh
+        run: ./scripts/build-msix.ps1 -Version $env:APP_VERSION
+
+      - name: Upload MSIX workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: MoveBreak-msix-${{ env.APP_VERSION }}
-          path: |
-            out/msix/MoveBreak-*-x64.msix
-            out/msix/SHA256SUMS.txt
+          path: out/msix/MoveBreak-*-x64.msix
 
       - name: Create GitHub release
         shell: pwsh
@@ -64,4 +79,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          gh release create $env:RELEASE_TAG out/msix/MoveBreak-*-x64.msix out/msix/SHA256SUMS.txt --title $env:RELEASE_TAG --generate-notes
+          gh release create $env:RELEASE_TAG out/installer/MoveBreak-Setup-*.exe out/installer/SHA256SUMS.txt --title $env:RELEASE_TAG --generate-notes

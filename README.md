@@ -10,9 +10,10 @@ A lightweight Windows desktop app (WPF, .NET 10) that reminds you to take short 
 
 ### Install
 
-MoveBreak is packaged as a self-contained **MSIX** application for Windows 10/11 (x64) — includes the .NET 10 runtime and requires no separate .NET installation.
+MoveBreak is a self-contained Windows 10/11 (x64) application — includes the .NET 10 runtime and requires no separate .NET installation.
 
-- **Microsoft Store:** search for **Move Break** in Microsoft Store for one-click install and automatic updates.
+- **Microsoft Store (recommended):** search for **Move Break** in Microsoft Store for one-click install, automatic updates, and no SmartScreen prompt.
+- **GitHub Releases (manual install):** download `MoveBreak-Setup-<version>.exe` from [GitHub Releases](https://github.com/AdamRopelewski/MoveBreak/releases/latest) (unsigned per-user installer; Windows SmartScreen may show a warning on first launch — *More info* → *Run anyway*).
 - **Data safety:** uninstalling or updating never deletes your history in `%LOCALAPPDATA%\MoveBreak`.
 
 ### Features
@@ -52,9 +53,10 @@ Lekka aplikacja desktopowa na Windows (WPF, .NET 10), która przypomina o krótk
 
 ### Instalacja
 
-MoveBreak jest dystrybuowany jako samodzielna paczka **MSIX** dla Windows 10/11 (x64) — zawiera wbudowane środowisko .NET 10 i nie wymaga osobnej instalacji .NET.
+MoveBreak jest samodzielną aplikacją dla Windows 10/11 (x64) — zawiera wbudowane środowisko .NET 10 i nie wymaga osobnej instalacji .NET.
 
-- **Microsoft Store:** wyszukaj **Move Break** w Microsoft Store, aby zainstalować aplikację jednym kliknięciem z automatycznymi aktualizacjami.
+- **Microsoft Store (zalecane):** wyszukaj **Move Break** w Microsoft Store — instalacja jednym kliknięciem, automatyczne aktualizacje i brak ostrzeżeń SmartScreen.
+- **GitHub Releases (instalacja ręczna):** pobierz `MoveBreak-Setup-<wersja>.exe` z [GitHub Releases](https://github.com/AdamRopelewski/MoveBreak/releases/latest) (niepodpisany instalator per-user; przy pierwszym uruchomieniu Windows SmartScreen może pokazać ostrzeżenie — *Więcej informacji* → *Uruchom mimo to*).
 - **Bezpieczeństwo danych:** aktualizacja ani odinstalowanie nie usuwa historii z `%LOCALAPPDATA%\MoveBreak`.
 
 ### Funkcje

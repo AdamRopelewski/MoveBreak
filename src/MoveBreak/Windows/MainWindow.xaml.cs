@@ -447,7 +447,8 @@ internal partial class MainWindow : Window
         {
             BackColor = Theme.ToDrawing(Theme.PanelColor),
             ForeColor = Theme.ToDrawing(Theme.TextColor),
-            Renderer = new WinForms.ToolStripProfessionalRenderer(new DarkMenuColors())
+            ShowImageMargin = false,
+            Renderer = new DarkMenuRenderer()
         };
         menu.Items.Add("Otwórz", null, (_, _) => Dispatcher.Invoke(RestoreWindow));
         menu.Items.Add("Trening teraz", null, (_, _) => Dispatcher.Invoke(StartWorkoutFromAnywhere));
@@ -1112,10 +1113,12 @@ internal partial class MainWindow : Window
         _settings.Save(_db);
         StartupService.SetEnabled(_settings.StartWithWindows);
 
-        _settingsSaved.Text = $"Zapisano {DateTime.Now:HH:mm}. Nowe czasy od kolejnego cyklu.";
+        _settingsSaved.Foreground = Theme.Accent;
+        _settingsSaved.Text = $"✓ Zapisano ({DateTime.Now:HH:mm}). Nowe czasy od kolejnego cyklu.";
         RefreshHistory();
         UpdateNowStats();
         UpdateUi();
+        ShowPage(_phase == AppPhase.Workout ? _workoutPage : _phase == AppPhase.GetReady ? _preparePage : _nowPage);
     }
 
     private void RestoreWindow()
@@ -1216,11 +1219,39 @@ internal partial class MainWindow : Window
         }
     }
 
+    private sealed class DarkMenuRenderer : WinForms.ToolStripProfessionalRenderer
+    {
+        public DarkMenuRenderer() : base(new DarkMenuColors()) { }
+
+        protected override void OnRenderMenuItemBackground(WinForms.ToolStripItemRenderEventArgs e)
+        {
+            var rect = new System.Drawing.Rectangle(2, 1, e.Item.Width - 4, e.Item.Height - 2);
+            if (e.Item.Pressed)
+            {
+                using var brush = new System.Drawing.SolidBrush(Theme.ToDrawing(Theme.FieldColor));
+                e.Graphics.FillRectangle(brush, rect);
+            }
+            else if (e.Item.Selected)
+            {
+                using var brush = new System.Drawing.SolidBrush(Theme.ToDrawing(Theme.HoverColor));
+                using var pen = new System.Drawing.Pen(Theme.ToDrawing(Theme.LineStrongColor));
+                e.Graphics.FillRectangle(brush, rect);
+                e.Graphics.DrawRectangle(pen, rect);
+            }
+        }
+
+        protected override void OnRenderItemText(WinForms.ToolStripItemTextRenderEventArgs e)
+        {
+            e.TextColor = Theme.ToDrawing(Theme.TextColor);
+            base.OnRenderItemText(e);
+        }
+    }
+
     private sealed class DarkMenuColors : WinForms.ProfessionalColorTable
     {
-        public override DrawingColor MenuItemSelected => Theme.ToDrawing(Theme.RaisedColor);
-        public override DrawingColor MenuItemSelectedGradientBegin => Theme.ToDrawing(Theme.RaisedColor);
-        public override DrawingColor MenuItemSelectedGradientEnd => Theme.ToDrawing(Theme.RaisedColor);
+        public override DrawingColor MenuItemSelected => Theme.ToDrawing(Theme.HoverColor);
+        public override DrawingColor MenuItemSelectedGradientBegin => Theme.ToDrawing(Theme.HoverColor);
+        public override DrawingColor MenuItemSelectedGradientEnd => Theme.ToDrawing(Theme.HoverColor);
         public override DrawingColor MenuItemPressedGradientBegin => Theme.ToDrawing(Theme.FieldColor);
         public override DrawingColor MenuItemPressedGradientEnd => Theme.ToDrawing(Theme.FieldColor);
         public override DrawingColor MenuItemBorder => Theme.ToDrawing(Theme.LineStrongColor);
