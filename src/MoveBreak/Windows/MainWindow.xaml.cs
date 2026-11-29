@@ -1007,10 +1007,7 @@ internal partial class MainWindow : Window
 
     private static void LoadExerciseGif(AnimatedGifImage image, string mediaFile)
     {
-        var path = string.IsNullOrEmpty(mediaFile)
-            ? null
-            : Path.Combine(AppContext.BaseDirectory, "Assets", "Exercises", mediaFile);
-        image.LoadFile(path);
+        image.LoadFile(ExerciseCatalog.ResolveMediaPath(mediaFile));
     }
 
     private void ExportHistory()

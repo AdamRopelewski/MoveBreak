@@ -7,9 +7,31 @@ internal static class ExerciseCatalog
 {
     private static readonly HashSet<string> Focuses = ["Legs", "Push", "Core", "Posterior", "Posture", "Circulation"];
     private static readonly Lazy<IReadOnlyList<ExerciseDefinition>> Catalog = new(() =>
-        Load(Path.Combine(AppContext.BaseDirectory, "Data", "exercises.json")));
+        Load(ResolveCatalogPath()));
 
     public static IReadOnlyList<ExerciseDefinition> All => Catalog.Value;
+
+    public static string ResolveCatalogPath()
+    {
+        var userCatalog = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "MoveBreak", "exercises.json");
+        if (File.Exists(userCatalog))
+            return userCatalog;
+        return Path.Combine(AppContext.BaseDirectory, "Data", "exercises.json");
+    }
+
+    public static string? ResolveMediaPath(string mediaFile)
+    {
+        if (string.IsNullOrEmpty(mediaFile)) return null;
+        var userMedia = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "MoveBreak", "Assets", "Exercises", mediaFile);
+        if (File.Exists(userMedia))
+            return userMedia;
+        var bundled = Path.Combine(AppContext.BaseDirectory, "Assets", "Exercises", mediaFile);
+        return File.Exists(bundled) ? bundled : null;
+    }
 
     public static IReadOnlyList<ExerciseDefinition> Load(string path, IList<string>? errors = null, bool logErrors = true)
     {
@@ -67,10 +89,11 @@ internal static class ExerciseCatalog
                     if (!enabled) continue;
                     if (mediaFile is not null)
                     {
-                        var mediaPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Exercises", mediaFile);
-                        if (!File.Exists(mediaPath))
+                        var mediaPath = ResolveMediaPath(mediaFile);
+                        if (mediaPath is null)
                         {
-                            if (logErrors) ErrorLog.Write(new FileNotFoundException("Exercise GIF is missing; using no visualization.", mediaPath));
+                            var expectedPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Exercises", mediaFile);
+                            if (logErrors) ErrorLog.Write(new FileNotFoundException("Exercise GIF is missing; using no visualization.", expectedPath));
                             mediaFile = null;
                         }
                     }
