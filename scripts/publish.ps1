@@ -1,3 +1,7 @@
+param(
+    [string]$Version = ""
+)
+
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $root "out\publish"
@@ -5,6 +9,14 @@ $stage = Join-Path $root ("out\publish-stage-" + [guid]::NewGuid().ToString('N')
 $project = Join-Path $root "src\MoveBreak\MoveBreak.csproj"
 $catalog = Join-Path $root "src\MoveBreak\Data\exercises.json"
 $assets = Join-Path $root "src\MoveBreak\Assets\Exercises"
+
+$normalizedVersion = $Version.Trim()
+if ($normalizedVersion.StartsWith("v", [System.StringComparison]::OrdinalIgnoreCase)) {
+    $normalizedVersion = $normalizedVersion.Substring(1)
+}
+if ($normalizedVersion -and $normalizedVersion -notmatch '^\d+\.\d+\.\d+([.-][0-9A-Za-z.-]+)?$') {
+    throw "Invalid Version '$Version'. Expected semantic version like 0.2.0 or v0.2.0."
+}
 
 function Invoke-DotNet([string[]]$Arguments) {
     & dotnet @Arguments
@@ -28,7 +40,7 @@ Write-Host "Restoring MoveBreak for win-x64..." -ForegroundColor Cyan
 Invoke-DotNet @("restore", $project, "-r", "win-x64")
 
 Write-Host "Publishing MoveBreak (.NET 9, win-x64, self-contained)..." -ForegroundColor Cyan
-Invoke-DotNet @(
+$publishArgs = @(
     "publish", $project,
     "-c", "Release",
     "-r", "win-x64",
@@ -40,6 +52,10 @@ Invoke-DotNet @(
     "-p:DebugSymbols=false",
     "-o", $stage
 )
+if ($normalizedVersion) {
+    $publishArgs += "-p:Version=$normalizedVersion"
+}
+Invoke-DotNet $publishArgs
 
 if (-not (Test-Path (Join-Path $stage "MoveBreak.exe"))) {
     throw "Publish did not produce MoveBreak.exe."
