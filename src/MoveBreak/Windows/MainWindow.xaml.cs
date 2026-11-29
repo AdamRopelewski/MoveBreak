@@ -125,17 +125,36 @@ internal partial class MainWindow : Window
 
     private void TryLoadWindowIcon()
     {
-        var path = Path.Combine(AppContext.BaseDirectory, "Assets", "movebreak.ico");
-        if (!File.Exists(path)) return;
-        try
+        var icoPath = Path.Combine(AppContext.BaseDirectory, "Assets", "movebreak.ico");
+        if (File.Exists(icoPath))
         {
-            Icon = BitmapFrame.Create(new Uri(path, UriKind.Absolute));
+            try { Icon = BitmapFrame.Create(new Uri(icoPath, UriKind.Absolute)); }
+            catch (Exception ex) { ErrorLog.Write(ex); }
         }
-        catch (Exception ex)
+
+        var pngPath = Path.Combine(AppContext.BaseDirectory, "Assets", "movebreak.png");
+        if (File.Exists(pngPath))
         {
-            ErrorLog.Write(ex);
+            try
+            {
+                var bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.UriSource = new Uri(pngPath, UriKind.Absolute);
+                bmp.EndInit();
+                bmp.Freeze();
+                _brandLogo.Source = bmp;
+            }
+            catch (Exception ex) { ErrorLog.Write(ex); }
         }
+
+        var ver = typeof(MainWindow).Assembly.GetName().Version;
+        if (ver is not null)
+            _appVersionRun.Text = $"v{ver.Major}.{ver.Minor}.{ver.Build}";
     }
+
+    private void AuthorLink_Click(object sender, RoutedEventArgs e)
+        => OpenUrl("https://github.com/AdamRopelewski/MoveBreak");
 
     private void ShowPage(UIElement page)
     {
@@ -150,10 +169,7 @@ internal partial class MainWindow : Window
         page.Visibility = Visibility.Visible;
 
         foreach (var pair in _navButtons)
-        {
-            pair.Value.Foreground = Theme.Soft;
-            pair.Value.Background = System.Windows.Media.Brushes.Transparent;
-        }
+            pair.Value.Tag = null;
 
         var key = page == _historyPage || (page == _exerciseDetailPage && _detailReturnPage == _historyPage)
             ? "history"
@@ -164,10 +180,7 @@ internal partial class MainWindow : Window
                     : "now";
 
         if (_navButtons.TryGetValue(key, out var active))
-        {
-            active.Foreground = Theme.Accent;
-            active.Background = Theme.Raised;
-        }
+            active.Tag = "Active";
     }
 
     private void NavNow_Click(object sender, RoutedEventArgs e)
@@ -265,8 +278,8 @@ internal partial class MainWindow : Window
             card.Child = stack;
             var captured = exercise;
             card.MouseLeftButtonUp += (_, _) => ShowExerciseDetail(captured, captured.Key, _galleryPage);
-            card.MouseEnter += (_, _) => card.BorderBrush = Theme.LineStrong;
-            card.MouseLeave += (_, _) => card.BorderBrush = Theme.Line;
+            card.MouseEnter += (_, _) => { card.Background = Theme.Raised; card.BorderBrush = Theme.LineStrong; };
+            card.MouseLeave += (_, _) => { card.Background = Theme.Panel; card.BorderBrush = Theme.Line; };
 
             _galleryItems.Children.Add(card);
         }
@@ -282,6 +295,7 @@ internal partial class MainWindow : Window
         _readySeconds = AddSettingNumber("Przygotowanie", "Odliczanie przed sesją (sekundy).", AppSettings.MinReadySeconds, AppSettings.MaxReadySeconds, _settings.ReadySeconds);
         _transitionSeconds = AddSettingNumber("Przerwa między ćwiczeniami", "Odliczanie przed kolejnym ćwiczeniem (sekundy).", AppSettings.MinTransitionSeconds, AppSettings.MaxTransitionSeconds, _settings.TransitionSeconds);
         _workoutMinutes = AddSettingNumber("Długość sesji", "Liczba około minutowych ćwiczeń w sesji.", AppSettings.MinWorkoutMinutes, AppSettings.MaxWorkoutMinutes, _settings.WorkoutMinutes);
+        AddSettingDivider();
 
         _weekStart = new WpfComboBox { Style = (Style)FindResource("DarkComboBox"), Width = 200 };
         foreach (var day in new[] { "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota", "Niedziela" })
@@ -294,6 +308,7 @@ internal partial class MainWindow : Window
             _difficulty.Items.Add(diff);
         _difficulty.SelectedIndex = (int)_settings.MaxDifficulty - 1;
         AddSettingRow("Maks. trudność", "Scheduler może wybierać łatwiejsze ćwiczenia, ale nie trudniejsze.", _difficulty);
+        AddSettingDivider();
 
         var volumePanel = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         _volume = new Slider
@@ -326,6 +341,7 @@ internal partial class MainWindow : Window
         _sounds = AddSettingCheck("Dźwięki", "Sygnał przerwy i krótki dźwięk po ukończeniu.", _settings.SoundsEnabled);
         _notifications = AddSettingCheck("Powiadomienia", "Balonik z traya, gdy nadejdzie czas przerwy.", _settings.NotificationsEnabled);
         _startup = AddSettingCheck("Start z Windowsem", "Uruchom w trayu i od razu zacznij odliczanie.", _settings.StartWithWindows);
+        AddSettingDivider();
         _allowFloor = AddSettingCheck("Ćwiczenia na podłodze", "Pozwala na plank, klasyczne pompki i mountain climbers.", _settings.AllowFloorExercises);
         _allowWall = AddSettingCheck("Ćwiczenia przy ścianie", "Uwzględnij ćwiczenia z oparciem o ścianę.", _settings.AllowWallExercises);
 
@@ -360,6 +376,16 @@ internal partial class MainWindow : Window
         };
         actions.Children.Add(_settingsSaved);
         _settingsStack.Children.Add(actions);
+    }
+
+    private void AddSettingDivider()
+    {
+        _settingsStack.Children.Add(new Border
+        {
+            Height = 1,
+            Background = Theme.LineSoft,
+            Margin = new Thickness(0, 0, 0, 16)
+        });
     }
 
     private NumberStepper AddSettingNumber(string title, string description, int min, int max, int value)
@@ -817,15 +843,33 @@ internal partial class MainWindow : Window
         }
         else
         {
-            foreach (var (pattern, count) in patterns.OrderBy(x => x.Key))
+            foreach (var (pattern, count) in patterns.OrderByDescending(x => x.Value).ThenBy(x => x.Key))
             {
-                _patternRows.Children.Add(new TextBlock
+                var row = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                var label = new TextBlock
                 {
-                    Text = $"{PatternName(pattern)}: {count}",
+                    Text = PatternName(pattern),
                     FontSize = 12.5,
+                    Foreground = Theme.Soft,
+                    TextTrimming = TextTrimming.CharacterEllipsis
+                };
+                var val = new TextBlock
+                {
+                    Text = count.ToString(CultureInfo.InvariantCulture),
+                    FontSize = 12.5,
+                    FontWeight = FontWeights.SemiBold,
                     Foreground = Theme.Text,
-                    Margin = new Thickness(0, 0, 0, 4)
-                });
+                    Margin = new Thickness(12, 0, 4, 0)
+                };
+                Typography.SetNumeralAlignment(val, FontNumeralAlignment.Tabular);
+                Grid.SetColumn(label, 0);
+                Grid.SetColumn(val, 1);
+                row.Children.Add(label);
+                row.Children.Add(val);
+                _patternRows.Children.Add(row);
             }
         }
 
@@ -945,7 +989,7 @@ internal partial class MainWindow : Window
                         var capturedDef = def;
                         var capturedKey = ex.ExerciseKey;
                         rowBorder.MouseLeftButtonUp += (_, _) => ShowExerciseDetail(capturedDef, capturedKey, _historyPage);
-                        rowBorder.MouseEnter += (_, _) => rowBorder.Background = new System.Windows.Media.SolidColorBrush(Theme.Hex("#272A28"));
+                        rowBorder.MouseEnter += (_, _) => rowBorder.Background = Theme.Hover;
                         rowBorder.MouseLeave += (_, _) => rowBorder.Background = Theme.Raised;
                         table.Children.Add(rowBorder);
 

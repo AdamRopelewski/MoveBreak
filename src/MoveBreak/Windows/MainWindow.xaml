@@ -19,7 +19,7 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="204" />
+            <ColumnDefinition Width="208" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
@@ -28,35 +28,51 @@
                 Background="{StaticResource PanelBrush}"
                 BorderBrush="{StaticResource LineBrush}"
                 BorderThickness="0,0,1,0"
-                Padding="16,22,16,20">
+                Padding="16,24,16,20">
             <DockPanel LastChildFill="False">
                 <StackPanel DockPanel.Dock="Top">
-                    <TextBlock Text="MOVEBREAK"
-                               FontSize="20"
-                               FontWeight="Bold"
-                               Foreground="{StaticResource AccentBrush}" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="2,0,0,0">
+                        <Image x:Name="_brandLogo"
+                               Width="24"
+                               Height="24"
+                               Margin="0,0,10,0"
+                               VerticalAlignment="Center"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                        <TextBlock Text="MOVEBREAK"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center"
+                                   Foreground="{StaticResource TextBrush}" />
+                    </StackPanel>
                     <TextBlock Text="rusz się, wróć do pracy"
                                FontSize="11.5"
                                Foreground="{StaticResource MutedBrush}"
-                               Margin="0,3,0,28" />
+                               Margin="4,5,0,28" />
 
-                    <Button x:Name="_navNow" Content="Teraz" Style="{StaticResource NavButton}" Margin="0,0,0,6" Click="NavNow_Click" />
-                    <Button x:Name="_navHistory" Content="Historia" Style="{StaticResource NavButton}" Margin="0,0,0,6" Click="NavHistory_Click" />
-                    <Button x:Name="_navGallery" Content="Ćwiczenia" Style="{StaticResource NavButton}" Margin="0,0,0,6" Click="NavGallery_Click" />
+                    <Button x:Name="_navNow" Content="Teraz" Style="{StaticResource NavButton}" Margin="0,0,0,4" Click="NavNow_Click" />
+                    <Button x:Name="_navHistory" Content="Historia" Style="{StaticResource NavButton}" Margin="0,0,0,4" Click="NavHistory_Click" />
+                    <Button x:Name="_navGallery" Content="Ćwiczenia" Style="{StaticResource NavButton}" Margin="0,0,0,4" Click="NavGallery_Click" />
                     <Button x:Name="_navSettings" Content="Ustawienia" Style="{StaticResource NavButton}" Click="NavSettings_Click" />
                 </StackPanel>
 
-                <TextBlock DockPanel.Dock="Bottom"
-                           Text="Dane lokalne&#x0a;SQLite • offline"
-                           FontSize="11.5"
-                           Foreground="{StaticResource DimBrush}"
-                           LineHeight="17"
-                           Margin="4,0,0,0" />
+                <StackPanel DockPanel.Dock="Bottom" Margin="4,0,0,0">
+                    <TextBlock Text="Dane lokalne • SQLite • offline"
+                               FontSize="11"
+                               Foreground="{StaticResource DimBrush}"
+                               Margin="0,0,0,4" />
+                    <TextBlock FontSize="11" Foreground="{StaticResource DimBrush}">
+                        <Run x:Name="_appVersionRun" Text="v0.3.0" />
+                        <Run Text=" • " />
+                        <Hyperlink Foreground="{StaticResource MutedBrush}"
+                                   TextDecorations="{x:Null}"
+                                   Click="AuthorLink_Click">Adam Ropelewski</Hyperlink>
+                    </TextBlock>
+                </StackPanel>
             </DockPanel>
         </Border>
 
         <!-- Main Content Area -->
-        <Grid Grid.Column="1" Margin="30,26,30,26">
+        <Grid Grid.Column="1" Margin="32,28,32,28">
 
             <!-- NOW PAGE -->
             <Grid x:Name="_nowPage">
@@ -90,6 +106,7 @@
                                        Text="30:00"
                                        FontSize="72"
                                        FontWeight="Bold"
+                                       Typography.NumeralAlignment="Tabular"
                                        Foreground="{StaticResource TextBrush}"
                                        Margin="0,8,0,10" />
 
@@ -222,6 +239,7 @@
                                    Text="01:00"
                                    FontSize="68"
                                    FontWeight="Bold"
+                                   Typography.NumeralAlignment="Tabular"
                                    Foreground="{StaticResource TextBrush}"
                                    HorizontalAlignment="Center"
                                    Margin="0,0,0,14" />
@@ -329,6 +347,7 @@
                                            Text="01:00"
                                            FontSize="46"
                                            FontWeight="Bold"
+                                           Typography.NumeralAlignment="Tabular"
                                            Foreground="{StaticResource TextBrush}"
                                            Margin="0,0,0,10" />
 
@@ -460,9 +479,9 @@
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <TextBlock Text="Od" FontSize="12.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <TextBox x:Name="_exportFrom" Style="{StaticResource DarkTextBox}" Width="106" HorizontalContentAlignment="Center" Margin="0,0,12,0" />
+                        <TextBox x:Name="_exportFrom" Style="{StaticResource DarkTextBox}" Width="120" HorizontalContentAlignment="Center" Margin="0,0,12,0" />
                         <TextBlock Text="Do" FontSize="12.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <TextBox x:Name="_exportThrough" Style="{StaticResource DarkTextBox}" Width="106" HorizontalContentAlignment="Center" Margin="0,0,14,0" />
+                        <TextBox x:Name="_exportThrough" Style="{StaticResource DarkTextBox}" Width="120" HorizontalContentAlignment="Center" Margin="0,0,14,0" />
                         <Button x:Name="_historyExport" Content="Eksport JSON" Style="{StaticResource SecondaryButton}" MinHeight="34" Padding="14,6" Click="ExportHistory_Click" />
                     </StackPanel>
                 </DockPanel>

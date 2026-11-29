@@ -39,9 +39,9 @@ internal sealed class NumberStepper : Border
         Background = Theme.Field;
         BorderBrush = Theme.LineStrong;
         BorderThickness = new Thickness(1);
-        CornerRadius = new CornerRadius(5);
-        Width = 132;
-        Height = 34;
+        CornerRadius = new CornerRadius(6);
+        Width = 136;
+        Height = 36;
 
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(32) });
