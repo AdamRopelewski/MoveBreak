@@ -39,7 +39,7 @@ New-Item -ItemType Directory -Force -Path $stage | Out-Null
 Write-Host "Restoring MoveBreak for win-x64..." -ForegroundColor Cyan
 Invoke-DotNet @("restore", $project, "-r", "win-x64")
 
-Write-Host "Publishing MoveBreak (.NET 9, win-x64, self-contained)..." -ForegroundColor Cyan
+Write-Host "Publishing MoveBreak (.NET 10, win-x64, self-contained)..." -ForegroundColor Cyan
 $publishArgs = @(
     "publish", $project,
     "-c", "Release",

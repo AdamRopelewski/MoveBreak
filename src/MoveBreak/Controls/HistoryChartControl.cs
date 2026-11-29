@@ -1,102 +1,117 @@
-using System.ComponentModel;
+using System.Globalization;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media;
 using MoveBreak.Models;
 
 namespace MoveBreak.Controls;
 
-internal sealed class HistoryChartControl : Control
+internal sealed class HistoryChartControl : FrameworkElement
 {
     private IReadOnlyList<DayStat> _data = [];
     private DateTime _selectedDay = DateTime.Today;
 
     public event EventHandler<DateTime>? DaySelected;
 
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public DateTime SelectedDay
     {
         get => _selectedDay;
-        set { _selectedDay = value.Date; Invalidate(); }
+        set
+        {
+            _selectedDay = value.Date;
+            InvalidateVisual();
+        }
     }
 
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public IReadOnlyList<DayStat> Data
     {
         get => _data;
         set
         {
             _data = value;
-            Invalidate();
+            InvalidateVisual();
         }
     }
 
     public HistoryChartControl()
     {
         Height = 170;
-        DoubleBuffered = true;
-        BackColor = Theme.Panel;
-        Cursor = Cursors.Hand;
+        Cursor = System.Windows.Input.Cursors.Hand;
+        SnapsToDevicePixels = true;
     }
 
-    protected override void OnMouseClick(MouseEventArgs e)
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
-        base.OnMouseClick(e);
+        base.OnMouseLeftButtonUp(e);
         if (_data.Count == 0) return;
-        var left = 12;
-        var gap = 5f;
-        var barWidth = MathF.Max(4f, (Width - 24 - gap * (_data.Count - 1)) / _data.Count);
-        var index = (int)((e.X - left) / (barWidth + gap));
-        if (index >= 0 && index < _data.Count && e.X >= left + index * (barWidth + gap) && e.X <= left + index * (barWidth + gap) + barWidth)
+
+        var pos = e.GetPosition(this);
+        var left = 12.0;
+        var gap = 5.0;
+        var barWidth = Math.Max(4.0, (ActualWidth - 24.0 - gap * (_data.Count - 1)) / _data.Count);
+        var index = (int)((pos.X - left) / (barWidth + gap));
+        if (index >= 0 && index < _data.Count &&
+            pos.X >= left + index * (barWidth + gap) &&
+            pos.X <= left + index * (barWidth + gap) + barWidth)
+        {
             DaySelected?.Invoke(this, _data[index].Day);
+        }
     }
 
-    protected override void OnPaint(PaintEventArgs e)
+    protected override void OnRender(DrawingContext dc)
     {
-        base.OnPaint(e);
-        e.Graphics.Clear(Theme.Panel);
+        var w = ActualWidth;
+        var h = ActualHeight;
+        if (w <= 0 || h <= 0) return;
+
+        dc.DrawRectangle(Theme.Panel, null, new Rect(0, 0, w, h));
+
+        var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        var typeface = new Typeface(new System.Windows.Media.FontFamily("Segoe UI Variable Text, Segoe UI"),
+            FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
 
         if (_data.Count == 0)
         {
-            using var font = Theme.Font(10);
-            using var brush = new SolidBrush(Theme.Muted);
-            e.Graphics.DrawString("Brak danych", font, brush, 12, 12);
+            var emptyText = new FormattedText("Brak danych", CultureInfo.CurrentUICulture,
+                System.Windows.FlowDirection.LeftToRight, typeface, 13, Theme.Muted, dpi);
+            dc.DrawText(emptyText, new System.Windows.Point(12, 12));
             return;
         }
 
-        var left = 12;
-        var right = Width - 12;
-        var top = 18;
-        var bottom = Height - 28;
-        var plotHeight = Math.Max(1, bottom - top);
-        var gap = 5f;
-        var barWidth = MathF.Max(4f, (right - left - gap * (_data.Count - 1)) / _data.Count);
+        var left = 12.0;
+        var right = w - 12.0;
+        var top = 14.0;
+        var bottom = h - 26.0;
+        var plotHeight = Math.Max(1.0, bottom - top);
+        var gap = 5.0;
+        var barWidth = Math.Max(4.0, (right - left - gap * (_data.Count - 1)) / _data.Count);
 
-        using var grid = new Pen(Theme.Line, 1);
-        e.Graphics.DrawLine(grid, left, bottom, right, bottom);
+        var gridPen = new System.Windows.Media.Pen(Theme.Line, 1);
+        dc.DrawLine(gridPen, new System.Windows.Point(left, bottom), new System.Windows.Point(right, bottom));
+
+        var outlinePen = new System.Windows.Media.Pen(Theme.Accent, 2);
 
         for (var i = 0; i < _data.Count; i++)
         {
             var d = _data[i];
             var x = left + i * (barWidth + gap);
-            var rate = d.Planned == 0 ? 0 : (double)d.Completed / d.Planned;
-            var h = (float)(plotHeight * rate);
+            var rate = d.Planned == 0 ? 0.0 : (double)d.Completed / d.Planned;
+            var barH = plotHeight * rate;
+            var fg = rate >= .8 ? Theme.Accent : rate >= .5 ? Theme.Warm : Theme.Bad;
 
-            using var bg = new SolidBrush(Theme.Raised);
-            using var fg = new SolidBrush(rate >= .8 ? Theme.Accent : rate >= .5 ? Theme.Warm : Theme.Bad);
+            dc.DrawRoundedRectangle(Theme.Raised, null, new Rect(x, top, barWidth, plotHeight), 2, 2);
+            if (barH > 0.5)
+                dc.DrawRoundedRectangle(fg, null, new Rect(x, bottom - barH, barWidth, barH), 2, 2);
 
-            e.Graphics.FillRectangle(bg, x, top, barWidth, plotHeight);
-            if (h > 0) e.Graphics.FillRectangle(fg, x, bottom - h, barWidth, h);
             if (d.Day.Date == _selectedDay)
-            {
-                using var outline = new Pen(Theme.Accent, 2);
-                e.Graphics.DrawRectangle(outline, x, top, barWidth, plotHeight);
-            }
+                dc.DrawRoundedRectangle(null, outlinePen, new Rect(x, top, barWidth, plotHeight), 2, 2);
 
             var showLabel = _data.Count <= 10 || i % 3 == 0 || i == _data.Count - 1;
             if (showLabel)
             {
-                using var font = Theme.Font(7.5f);
-                using var brush = new SolidBrush(Theme.Dim);
-                var label = d.Day.ToString("dd.MM");
-                e.Graphics.DrawString(label, font, brush, x - 2, bottom + 5);
+                var label = new FormattedText(d.Day.ToString("dd.MM"), CultureInfo.CurrentUICulture,
+                    System.Windows.FlowDirection.LeftToRight, typeface, 10.5, Theme.Dim, dpi);
+                dc.DrawText(label, new System.Windows.Point(Math.Max(0, x - 2), bottom + 6));
             }
         }
     }

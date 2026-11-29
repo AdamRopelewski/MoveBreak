@@ -1,5 +1,9 @@
-using MoveBreak.Forms;
+using System.IO;
+using System.Windows;
 using MoveBreak.Services;
+using MoveBreak.Windows;
+using WpfApplication = System.Windows.Application;
+using WpfMessageBox = System.Windows.MessageBox;
 
 namespace MoveBreak;
 
@@ -16,8 +20,8 @@ internal static class Program
             ErrorLog.Write(ex);
             var log = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "MoveBreak", "logs", $"movebreak-{DateTime.Now:yyyy-MM}.log");
-            MessageBox.Show($"MoveBreak nie uruchomił się.\n\n{ex.Message}\n\nLog: {log}",
-                "MoveBreak", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            WpfMessageBox.Show($"MoveBreak nie uruchomił się.\n\n{ex.Message}\n\nLog: {log}",
+                "MoveBreak", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -26,14 +30,21 @@ internal static class Program
         using var mutex = new Mutex(true, MutexName, out var createdNew);
         if (!createdNew)
         {
-            MessageBox.Show("MoveBreak już działa w tle.", "MoveBreak",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            WpfMessageBox.Show("MoveBreak już działa w tle.", "MoveBreak",
+                MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
-        ApplicationConfiguration.Initialize();
-        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-        Application.ThreadException += (_, e) => ErrorLog.Write(e.Exception);
+        var app = new WpfApplication
+        {
+            ShutdownMode = ShutdownMode.OnMainWindowClose
+        };
+
+        app.DispatcherUnhandledException += (_, e) =>
+        {
+            ErrorLog.Write(e.Exception);
+            e.Handled = true;
+        };
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {
             if (e.ExceptionObject is Exception ex) ErrorLog.Write(ex);
@@ -42,7 +53,7 @@ internal static class Program
         try { _ = ExerciseCatalog.All.Count; }
         catch (InvalidDataException ex)
         {
-            MessageBox.Show(ex.Message, "MoveBreak", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            WpfMessageBox.Show(ex.Message, "MoveBreak", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
 
@@ -53,6 +64,8 @@ internal static class Program
         var settings = AppSettings.Load(db);
         var scheduler = new WorkoutScheduler(db);
 
-        Application.Run(new MainForm(db, settings, scheduler));
+        var window = new MainWindow(db, settings, scheduler);
+        app.SessionEnding += (_, _) => window.AllowShutdown();
+        app.Run(window);
     }
 }

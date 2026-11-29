@@ -1,8 +1,9 @@
 using System.Reflection;
+using System.Windows.Controls;
 using Microsoft.Data.Sqlite;
-using MoveBreak.Forms;
 using MoveBreak.Models;
 using MoveBreak.Services;
+using MoveBreak.Windows;
 
 internal static class FlowSmoke
 {
@@ -18,16 +19,17 @@ internal static class FlowSmoke
     {
         var dir = Path.Combine(Path.GetTempPath(), "MoveBreak-flow-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
+        MainWindow? window = null;
         try
         {
             var db = new Database(Path.Combine(dir, "test.db")); db.Initialize();
             var settings = new AppSettings { SoundsEnabled = false, NotificationsEnabled = false, ReadySeconds = 75, TransitionSeconds = 20 };
-            using var form = new MainForm(db, settings, new WorkoutScheduler(db));
-            var type = typeof(MainForm);
+            window = new MainWindow(db, settings, new WorkoutScheduler(db));
+            var type = typeof(MainWindow);
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            object? Get(string name) => type.GetField(name, flags)!.GetValue(form);
-            void Set(string name, object value) => type.GetField(name, flags)!.SetValue(form, value);
-            void Call(string name, params object[] args) => type.GetMethod(name, flags)!.Invoke(form, args);
+            object? Get(string name) => type.GetField(name, flags)!.GetValue(window);
+            void Set(string name, object value) => type.GetField(name, flags)!.SetValue(window, value);
+            void Call(string name, params object[] args) => type.GetMethod(name, flags)!.Invoke(window, args);
             void Check(bool condition, string message) { if (!condition) errors.Add("Flow: " + message); }
 
             Call("PrimaryAction");
@@ -41,7 +43,7 @@ internal static class FlowSmoke
             Call("PrimaryAction");
             Set("_phaseEndsAt", DateTimeOffset.Now.AddSeconds(-1));
             Call("Tick");
-            Check((AppPhase)Get("_phase")! == AppPhase.Workout && ((Label)Get("_exerciseTimer")!).Text == "00:00", "timer waits for confirmation");
+            Check((AppPhase)Get("_phase")! == AppPhase.Workout && ((TextBlock)Get("_exerciseTimer")!).Text == "00:00", "timer waits for confirmation");
             Call("AdvanceExercise", false);
             Check((AppPhase)Get("_phase")! == AppPhase.GetReady && (int)Get("_readyPhaseSeconds")! == 20, "transition");
             Call("Snooze");
@@ -70,6 +72,16 @@ internal static class FlowSmoke
             Check((AppPhase)Get("_phase")! == AppPhase.Work && plan.Steps.Count > 1, "next cycle");
         }
         catch (Exception ex) { errors.Add("Flow smoke failed: " + (ex.InnerException?.Message ?? ex.Message)); }
-        finally { SqliteConnection.ClearAllPools(); foreach (var file in Directory.EnumerateFiles(dir)) File.Delete(file); Directory.Delete(dir); }
+        finally
+        {
+            if (window is not null)
+            {
+                window.AllowShutdown();
+                window.Close();
+            }
+            SqliteConnection.ClearAllPools();
+            foreach (var file in Directory.EnumerateFiles(dir)) File.Delete(file);
+            Directory.Delete(dir);
+        }
     }
 }

@@ -1,35 +1,41 @@
-using System.ComponentModel;
+using System.Windows;
+using System.Windows.Media;
+
 namespace MoveBreak.Controls;
 
-internal sealed class AccentProgressBar : Control
+internal sealed class AccentProgressBar : FrameworkElement
 {
     private double _value;
 
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public double Value
     {
         get => _value;
         set
         {
-            _value = Math.Clamp(value, 0, 1);
-            Invalidate();
+            var clamped = Math.Clamp(value, 0, 1);
+            if (Math.Abs(_value - clamped) < 0.0001) return;
+            _value = clamped;
+            InvalidateVisual();
         }
     }
 
     public AccentProgressBar()
     {
         Height = 6;
-        DoubleBuffered = true;
-        BackColor = Theme.Raised;
+        SnapsToDevicePixels = true;
     }
 
-    protected override void OnPaint(PaintEventArgs e)
+    protected override void OnRender(DrawingContext dc)
     {
-        base.OnPaint(e);
-        e.Graphics.Clear(Theme.Raised);
-        var width = (int)Math.Round(ClientSize.Width * Value);
-        if (width > 0)
-            using (var b = new SolidBrush(Theme.Accent))
-                e.Graphics.FillRectangle(b, 0, 0, width, ClientSize.Height);
+        var w = ActualWidth;
+        var h = ActualHeight;
+        if (w <= 0 || h <= 0) return;
+
+        var radius = h / 2.0;
+        dc.DrawRoundedRectangle(Theme.Raised, null, new Rect(0, 0, w, h), radius, radius);
+
+        var fillW = w * _value;
+        if (fillW > 0.5)
+            dc.DrawRoundedRectangle(Theme.Accent, null, new Rect(0, 0, fillW, h), radius, radius);
     }
 }

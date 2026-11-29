@@ -3,11 +3,11 @@ $root = Split-Path -Parent $PSScriptRoot
 $installDir = Join-Path $env:LOCALAPPDATA "Programs\MoveBreak"
 $publishDir = Join-Path $root "out\publish"
 
-function Has-DotNet9Sdk {
+function Has-DotNet10Sdk {
     try {
         $sdks = & dotnet --list-sdks 2>$null
         if ($LASTEXITCODE -ne 0) { return $false }
-        return [bool]($sdks | Select-String '^\s*9\.0\.')
+        return [bool]($sdks | Select-String '^\s*10\.0\.')
     } catch {
         return $false
     }
@@ -24,26 +24,26 @@ Write-Host ""
 Write-Host "MoveBreak setup" -ForegroundColor Green
 Write-Host "===============" -ForegroundColor DarkGray
 
-if (-not (Has-DotNet9Sdk)) {
-    Write-Host ".NET 9 SDK not found. Installing it with WinGet..." -ForegroundColor Yellow
+if (-not (Has-DotNet10Sdk)) {
+    Write-Host ".NET 10 SDK not found. Installing it with WinGet..." -ForegroundColor Yellow
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-        throw "WinGet is unavailable. Install the .NET 9 SDK, then run setup.bat again."
+        throw "WinGet is unavailable. Install the .NET 10 SDK, then run setup.bat again."
     }
 
     Invoke-Native "winget" @(
-        "install", "--id", "Microsoft.DotNet.SDK.9", "--source", "winget",
+        "install", "--id", "Microsoft.DotNet.SDK.10", "--source", "winget",
         "--accept-source-agreements", "--accept-package-agreements"
     )
 
     $env:PATH = [Environment]::GetEnvironmentVariable("PATH","Machine") + ";" +
                 [Environment]::GetEnvironmentVariable("PATH","User")
-    if (-not (Has-DotNet9Sdk)) {
-        throw ".NET 9 SDK was installed but is not visible in this shell yet. Close this window and run setup.bat again."
+    if (-not (Has-DotNet10Sdk)) {
+        throw ".NET 10 SDK was installed but is not visible in this shell yet. Close this window and run setup.bat again."
     }
 }
 
-Write-Host "Using installed .NET 9 SDK:" -ForegroundColor DarkGray
-& dotnet --list-sdks | Select-String '^\s*9\.0\.' | ForEach-Object { Write-Host "  $_" -ForegroundColor DarkGray }
+Write-Host "Using installed .NET 10 SDK:" -ForegroundColor DarkGray
+& dotnet --list-sdks | Select-String '^\s*10\.0\.' | ForEach-Object { Write-Host "  $_" -ForegroundColor DarkGray }
 
 & (Join-Path $PSScriptRoot "publish.ps1")
 

@@ -6,14 +6,14 @@
 
 ## English
 
-A lightweight Windows desktop app (WinForms, .NET 9) that reminds you to take short movement breaks while working at a computer.
+A lightweight Windows desktop app (WPF, .NET 10) that reminds you to take short movement breaks while working at a computer.
 
 ### Download & Install
 
 1. Download the latest `MoveBreak-Setup-<version>.exe` from [GitHub Releases](https://github.com/AdamRopelewski/MoveBreak/releases/latest).
 2. Run the installer.
 
-- **Self-contained (Windows x64):** includes the .NET 9 runtime — no separate .NET installation required.
+- **Self-contained (Windows x64):** includes the .NET 10 runtime — no separate .NET installation required.
 - **Per-user install:** installs to `%LOCALAPPDATA%\Programs\MoveBreak` without administrator privileges.
 - **Safe upgrades & uninstall:** preserves a customized `Data/exercises.json` during updates and never deletes your history in `%LOCALAPPDATA%\MoveBreak`.
 - **Windows SmartScreen:** the installer is not code-signed, so Windows may show a warning on first launch (*More info* → *Run anyway*).
@@ -39,12 +39,12 @@ A lightweight Windows desktop app (WinForms, .NET 9) that reminds you to take sh
 
 ### Building from Source
 
-Requires Windows x64 and the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0):
+Requires Windows x64 and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0):
 
 - `run-dev.bat` — run directly from source
 - `test.bat` — run smoke tests (catalog, history, scheduler, stats, session flow)
 - `build-release.bat` — build self-contained publish into `out\publish`
-- `setup.bat` — install .NET 9 SDK via WinGet (if missing), publish, and install locally
+- `setup.bat` — install .NET 10 SDK via WinGet (if missing), publish, and install locally
 - `uninstall.bat` — remove local installation while keeping history data
 
 ### Disclaimer
@@ -55,14 +55,14 @@ MoveBreak is a movement-break organizer, not a medical tool. Stop any exercise i
 
 ## Polski
 
-Lekka aplikacja desktopowa na Windows (WinForms, .NET 9), która przypomina o krótkich przerwach na ruch podczas pracy przy komputerze.
+Lekka aplikacja desktopowa na Windows (WPF, .NET 10), która przypomina o krótkich przerwach na ruch podczas pracy przy komputerze.
 
 ### Pobieranie i instalacja
 
 1. Pobierz najnowszy plik `MoveBreak-Setup-<wersja>.exe` z zakładki [GitHub Releases](https://github.com/AdamRopelewski/MoveBreak/releases/latest).
 2. Uruchom instalator.
 
-- **Self-contained (Windows x64):** zawiera wbudowane środowisko .NET 9 — nie wymaga osobnej instalacji .NET.
+- **Self-contained (Windows x64):** zawiera wbudowane środowisko .NET 10 — nie wymaga osobnej instalacji .NET.
 - **Instalacja per-user:** instaluje się w `%LOCALAPPDATA%\Programs\MoveBreak` bez uprawnień administratora.
 - **Bezpieczne aktualizacje i deinstalacja:** przy aktualizacji zachowuje ręcznie edytowany plik `Data/exercises.json`, a przy odinstalowaniu nie usuwa historii z `%LOCALAPPDATA%\MoveBreak`.
 - **Windows SmartScreen:** instalator nie jest podpisany certyfikatem, więc przy pierwszym uruchomieniu Windows może wyświetlić ostrzeżenie (*Więcej informacji* → *Uruchom mimo to*).
@@ -88,12 +88,12 @@ Plik `Data/exercises.json` w katalogu aplikacji zawiera opisy ćwiczeń, metadan
 
 ### Budowanie ze źródeł
 
-Wymaga Windows x64 oraz [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0):
+Wymaga Windows x64 oraz [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0):
 
 - `run-dev.bat` — uruchomienie z kodu
 - `test.bat` — smoke testy katalogu, historii, schedulera, statystyk i przepływu sesji
 - `build-release.bat` — publikacja self-contained do `out\publish`
-- `setup.bat` — instaluje .NET 9 SDK przez WinGet (jeśli brak), publikuje i instaluje lokalnie
+- `setup.bat` — instaluje .NET 10 SDK przez WinGet (jeśli brak), publikuje i instaluje lokalnie
 - `uninstall.bat` — usuwa aplikację, zostawia dane
 
 ### Uwaga
