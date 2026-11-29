@@ -71,10 +71,7 @@ foreach ($item in (Get-Content -LiteralPath $catalog -Raw | ConvertFrom-Json)) {
 }
 
 if (Test-Path $out) {
-    $backup = Join-Path $root ("out\publish-backup-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
-    if (Test-Path $backup) { throw "Backup path already exists: $backup" }
-    Move-Item -LiteralPath $out -Destination $backup
-    Write-Host "Previous publish preserved at: $backup" -ForegroundColor Yellow
+    Remove-Item -LiteralPath $out -Recurse -Force
 }
 Move-Item -LiteralPath $stage -Destination $out
 
