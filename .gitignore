@@ -6,4 +6,5 @@ out/
 *.suo
 /.serena/
 /.vscode/
+/docs/
 /MoveBreak-*.zip

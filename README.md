@@ -1,99 +1,101 @@
-
 # MoveBreak
 
-WinFormsowy przypominacz o ruchu dla osób spędzających dużo czasu przy komputerze.
+[English](#english) | [Polski](#polski)
 
-## Co jest w tej wersji
+---
 
-- dark mode only, paleta zgodna z Słówkuj
-- domyślny cykl 30 min
-- `+10 min` snooze, domyślnie maks. 2 razy na cykl
-- 60 s przygotowania przed sesją (15–180 s) i 15 s przejścia między ćwiczeniami (5–60 s); `Zacznij teraz` pomija obie fazy
-- ręczne `Trening teraz` uruchamia przygotowanie
-- domyślnie 4 ćwiczenia po około minutę ruchu; czas przygotowania wydłuża całą sesję
-- po 60 s licznik ćwiczenia zatrzymuje się na `00:00`; `Gotowe / następne` potwierdza zakończenie, a `Poprzednie` uruchamia poprzednie ćwiczenie od początku
-- karta `Teraz` wraca do aktywnego ćwiczenia
-- scheduler różnicuje wzorce ruchu, uwzględnia ukończenia z ostatnich 24 godzin i zmienia główny focus, gdy jest alternatywa
-- 36 ćwiczeń w 3 poziomach trudności i 36 GIF-ów; ćwiczenia bez GIF-a pokazują komunikat o braku wizualizacji
-- opcjonalne ćwiczenia na podłodze
-- opcjonalne ćwiczenia przy ścianie
-- lokalne animacje GIF działające offline; katalog w `Data/exercises.json`
-- historia w SQLite: kliknięcie dnia na wykresie, tabela ćwiczeń w sesji i eksport JSON z zakresu wpisanego na stronie historii (obie daty włącznie)
-- galeria 36 ćwiczeń z trudnością, typem, opisem i animacją, gdy jest dostępna; kliknięcie ćwiczenia w historii otwiera te same szczegóły
-- statystyki tygodnia kalendarzowego i 30 dni, w tym ukończone ćwiczenia według wzorca
-- zapis snooze, opóźnienia, ukończeń i minut ruchu
-- średnie opóźnienie to średni czas od planowanej przerwy do startu rozpoczętych sesji; wcześniejszy start liczy się jako zero
-- tray, powiadomienia i autostart
-- dwa krótkie dźwięki oraz master volume 0–100%
-- proste konfetti po ukończeniu
-- automatyczny backup bazy, 7 ostatnich dni
-- przygotowana kolumna `profile_id`, bez implementowania logowania/chmury
+## English
 
-## Instalacja
+A lightweight Windows desktop app (WinForms, .NET 9) that reminds you to take short movement breaks while working at a computer.
 
-Uruchom:
+### Download & Install
 
-`setup.bat`
+1. Download the latest `MoveBreak-Setup-<version>.exe` from [GitHub Releases](https://github.com/AdamRopelewski/MoveBreak/releases/latest).
+2. Run the installer.
 
-Skrypt:
+- **Self-contained (Windows x64):** includes the .NET 9 runtime — no separate .NET installation required.
+- **Per-user install:** installs to `%LOCALAPPDATA%\Programs\MoveBreak` without administrator privileges.
+- **Safe upgrades & uninstall:** preserves a customized `Data/exercises.json` during updates and never deletes your history in `%LOCALAPPDATA%\MoveBreak`.
+- **Windows SmartScreen:** the installer is not code-signed, so Windows may show a warning on first launch (*More info* → *Run anyway*).
 
-1. sprawdza .NET 9 SDK,
-2. jeśli go nie ma, instaluje `Microsoft.DotNet.SDK.9` przez WinGet,
-3. przywraca pakiety NuGet,
-4. publikuje aplikację jako `win-x64`, self-contained, single-file,
-5. instaluje ją do `%LOCALAPPDATA%\Programs\MoveBreak`,
-6. tworzy skrót w Menu Start,
-7. uruchamia aplikację.
+### Features
 
-Po publikacji końcowy użytkownik nie potrzebuje osobnego runtime .NET.
+- **Dark-mode desktop UI** with system tray integration, notifications, autostart, audio cues (master volume 0–100%), and completion confetti.
+- **Flexible break cycles:** default 30-minute interval, `+10 min` snooze (default max 2 per cycle), configurable prep countdown (default 60 s, 15–180 s) and between-exercise transitions (default 15 s, 5–60 s), plus instant skip (`Zacznij teraz`).
+- **Guided sessions:** default 4 exercises (~1 minute each) with manual completion (`Gotowe / następne`) and `Poprzednie` to restart the previous exercise.
+- **Smart exercise scheduler:** balances movement patterns, accounts for exercises completed in the last 24 hours, varies primary focus, and respects optional floor/wall toggles.
+- **36 built-in exercises** across 3 difficulty levels with local offline GIF animations and a browsable exercise gallery.
+- **Local SQLite history & stats:** clickable daily chart, per-session exercise breakdown, calendar-week and 30-day stats (including pattern distribution, completions, snoozes, average delay, and movement minutes), JSON export for custom date ranges, and automatic rolling 7-day database backups.
 
-## Dane
+### Data Location
 
-Baza:
-`%LOCALAPPDATA%\MoveBreak\movebreak.db`
+- Database: `%LOCALAPPDATA%\MoveBreak\movebreak.db`
+- Automatic backups: `%LOCALAPPDATA%\MoveBreak\backups`
+- Error logs: `%LOCALAPPDATA%\MoveBreak\logs`
 
-Backupy:
-`%LOCALAPPDATA%\MoveBreak\backups`
+### Customizing Exercises
 
-Log błędów:
-`%LOCALAPPDATA%\MoveBreak\logs`
+`Data/exercises.json` (in the install directory) defines exercise descriptions, tags (`pattern`, `mobilityRegion`, `requiresFloor`, `requiresWall`, `enabled`), and local GIF references (`mediaFile`, `mediaSha256` inside `Assets/Exercises`). Edit the file and restart MoveBreak to apply changes.
 
-Odinstalowanie aplikacji nie usuwa historii.
+### Building from Source
 
-## Development
+Requires Windows x64 and the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0):
 
-- `run-dev.bat` – uruchomienie z kodu
-- `test.bat` – smoke testy katalogu, historii, schedulera, statystyk i przepływu sesji
-- `build-release.bat` – self-contained publish do `out\publish`
-- `uninstall.bat` – usuwa aplikację, zostawia dane
+- `run-dev.bat` — run directly from source
+- `test.bat` — run smoke tests (catalog, history, scheduler, stats, session flow)
+- `build-release.bat` — build self-contained publish into `out\publish`
+- `setup.bat` — install .NET 9 SDK via WinGet (if missing), publish, and install locally
+- `uninstall.bat` — remove local installation while keeping history data
 
-## Motyw
+### Disclaimer
 
-Najważniejsze tokeny:
+MoveBreak is a movement-break organizer, not a medical tool. Stop any exercise immediately if it causes pain.
 
-- tło: `#0D0E0E`
-- panel: `#181918`
-- raised: `#1F2120`
-- pole: `#141615`
-- tekst: `#ECEDF4`
-- accent: `#99E2B4`
-- accent 2: `#88D4AB`
-- good: `#88C58C`
-- bad: `#E0787F`
-- warm: `#DDB166`
+---
 
-Nie ma light mode, gradientów ani glow.
+## Polski
 
-## Katalog ćwiczeń i animacje
+Lekka aplikacja desktopowa na Windows (WinForms, .NET 9), która przypomina o krótkich przerwach na ruch podczas pracy przy komputerze.
 
-`src/MoveBreak/Data/exercises.json` zawiera opisy ćwiczeń, źródła techniki i nazwy lokalnych GIF-ów. Plik trafia do katalogu aplikacji. Aby dodać ćwiczenie, dodaj wpis do JSON-a i uruchom aplikację ponownie. Animację umieść w `Assets/Exercises` i podaj `mediaFile` oraz `mediaSha256`. Pola `mediaSourceUrl`, `mediaAuthor` i `mediaLicense` opisują grafiki z zewnętrznych źródeł. Wpisy z `enabled: false` pozostają poza planami treningu. Pola `requiresFloor` i `requiresWall` podlegają ustawieniom sesji.
+### Pobieranie i instalacja
 
-Każdy wpis ma wzorzec ruchu `pattern`; dla `Mobility` podaje także `mobilityRegion`. To kategorie doboru, nie pomiar pracy mięśni. W rankingu ukończenia mają wagę trudności 1, 2 lub 3. Uwzględniane są ukończone ćwiczenia z każdego statusu sesji. Starsza historia korzysta z katalogu, gdy brak w niej zapisanej kopii metadanych; nieznany klucz pozostaje w historii i eksporcie. Statystyki wzorców obejmują także przerwane sesje, a minuty ruchu dotyczą ukończonych sesji.
+1. Pobierz najnowszy plik `MoveBreak-Setup-<wersja>.exe` z zakładki [GitHub Releases](https://github.com/AdamRopelewski/MoveBreak/releases/latest).
+2. Uruchom instalator.
 
-32 GIF-y powstały z dostarczonych klatek PNG, a cztery kolejne zostały dostarczone jako gotowe animacje. Dawne GIF-y zachowano w `src/MoveBreak/Assets/ExercisesLegacy`. Źródła opisuje [docs/EXERCISE_SOURCES.md](docs/EXERCISE_SOURCES.md).
+- **Self-contained (Windows x64):** zawiera wbudowane środowisko .NET 9 — nie wymaga osobnej instalacji .NET.
+- **Instalacja per-user:** instaluje się w `%LOCALAPPDATA%\Programs\MoveBreak` bez uprawnień administratora.
+- **Bezpieczne aktualizacje i deinstalacja:** przy aktualizacji zachowuje ręcznie edytowany plik `Data/exercises.json`, a przy odinstalowaniu nie usuwa historii z `%LOCALAPPDATA%\MoveBreak`.
+- **Windows SmartScreen:** instalator nie jest podpisany certyfikatem, więc przy pierwszym uruchomieniu Windows może wyświetlić ostrzeżenie (*Więcej informacji* → *Uruchom mimo to*).
 
-`scripts/fetch-exercise-media.ps1` odtwarza GIF-y z Workout Guide z ImageMagick 7 w `PATH`. `scripts/publish.ps1` sprawdza aktywne pliki i ich SHA-256 przed publikacją. Instalacja działa bez pobierania grafik.
+### Funkcje
 
-## Uwaga
+- **Ciemny interfejs** z ikoną w trayu, powiadomieniami, autostartem, krótkimi dźwiękami (głośność 0–100%) i konfetti po ukończeniu sesji.
+- **Elastyczny cykl przerw:** domyślnie co 30 min, drzemka `+10 min` (domyślnie maks. 2 razy na cykl), konfigurowalne przygotowanie (domyślnie 60 s, zakres 15–180 s) oraz przejścia między ćwiczeniami (domyślnie 15 s, zakres 5–60 s), z opcją pominięcia (`Zacznij teraz`).
+- **Prowadzone sesje:** domyślnie 4 ćwiczenia po ok. minutę ruchu, ręczne potwierdzanie ukończenia (`Gotowe / następne`) oraz `Poprzednie` uruchamiające poprzednie ćwiczenie od początku.
+- **Inteligentny dobór ćwiczeń:** różnicuje wzorce ruchu, uwzględnia ukończenia z ostatnich 24 godzin, zmienia główny focus i respektuje opcjonalne ćwiczenia na podłodze oraz przy ścianie.
+- **36 wbudowanych ćwiczeń** w 3 poziomach trudności z lokalnymi animacjami GIF (działają offline) i galerią podglądu.
+- **Lokalna historia w SQLite i statystyki:** klikalny wykres dzienny, tabela ćwiczeń w sesji, statystyki tygodnia kalendarzowego i 30 dni (w tym wzorce ruchu, ukończenia, snooze, średnie opóźnienie i minuty ruchu), eksport JSON dla wybranego zakresu dat oraz automatyczny backup bazy z ostatnich 7 dni.
+
+### Dane aplikacji
+
+- Baza danych: `%LOCALAPPDATA%\MoveBreak\movebreak.db`
+- Backupy: `%LOCALAPPDATA%\MoveBreak\backups`
+- Logi błędów: `%LOCALAPPDATA%\MoveBreak\logs`
+
+### Własne ćwiczenia
+
+Plik `Data/exercises.json` w katalogu aplikacji zawiera opisy ćwiczeń, metadane (`pattern`, `mobilityRegion`, `requiresFloor`, `requiresWall`, `enabled`) oraz nazwy lokalnych GIF-ów z `Assets/Exercises` (`mediaFile`, `mediaSha256`). Po edycji uruchom aplikację ponownie.
+
+### Budowanie ze źródeł
+
+Wymaga Windows x64 oraz [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0):
+
+- `run-dev.bat` — uruchomienie z kodu
+- `test.bat` — smoke testy katalogu, historii, schedulera, statystyk i przepływu sesji
+- `build-release.bat` — publikacja self-contained do `out\publish`
+- `setup.bat` — instaluje .NET 9 SDK przez WinGet (jeśli brak), publikuje i instaluje lokalnie
+- `uninstall.bat` — usuwa aplikację, zostawia dane
+
+### Uwaga
 
 To aplikacja do organizowania przerw ruchowych, nie narzędzie medyczne. Jeśli ćwiczenie powoduje ból, należy je przerwać.
